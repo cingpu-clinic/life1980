@@ -146,4 +146,4 @@ v1 測試結果（隨機選擇的模擬玩家，500 條人生）：0 錯誤、0 
 - 預快取 16 個檔案（HTML、CSS、6 支 JS、manifest、5 張圖示、og-image）。
 - `start_url: ./index.html`、`scope: ./`，所以放在子路徑（例如 GitHub Pages 的 `/life1980/`）也能用。
 - OG 圖：復古電視螢幕 + 稿紙底，紅（#c0392b）/ 藏青（#1f3a5f）配色，與遊戲標題畫面一致。
-- 部署後的絕對網址佔位：index.html `<head>` 的 TODO 註解。
+- 正式網址已填入：https://cingpu-clinic.github.io/life1980/（og:url / og:image / twitter:image 皆為絕對網址）。

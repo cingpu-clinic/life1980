@@ -102,6 +102,7 @@ function modal(html){
 function renderTitle(){
   const saved = load();
   $('#app').innerHTML = `<main class="title">
+    <a class="back-home" href="../">← 1980重來一次</a>
     <div class="tv"><div class="tv-screen"><p class="tv-small">民國六十九年・西元一九八〇</p><h1>1980<br>重來一次</h1><p class="tv-sub">人生模擬</p></div><div class="tv-knobs"><i></i><i></i></div></div>
     <div class="playcount playcount-wait" id="playcount"><span class="pc-fallback">快來當第一批重來一次的人</span></div>
     <p class="lead">從 BB.Call、聯考到 22K……<br>你的人生，重來一次會一樣嗎？</p>

@@ -29,6 +29,9 @@ async function shot(page, name){
   await p1.goto(BASE, { waitUntil:'networkidle', timeout:30000 });
   const land = await p1.evaluate(() => {
     const t = document.documentElement.innerText;
+    const line = document.getElementById('tile-line');
+    const lineVisible = !!(line && line.offsetParent !== null);
+    const chips = Array.from(document.querySelectorAll('.ychip')).map(a => a.innerText);
     return {
       title: document.title,
       nianci: t.includes('年次'),
@@ -37,9 +40,12 @@ async function shot(page, name){
       family: t.includes('1980剛成家') && t.includes('從 24 歲開始'),
       born: t.includes('1980剛出生') && t.includes('從 0 歲開始'),
       counter: t.includes('已經有') || t.includes('快來當第一批回到 1980'),
-      lineSoon: t.includes('即將推出'),
+      lineVisible,
       bubble: t.includes('你想回到 1980 年的哪一邊？'),
-      header: t.includes('1980重來一次')
+      header: (document.querySelector('.head')||{}).innerText === '1980重來一次',
+      chipCount: chips.length,
+      has921: chips.some(s => s.includes('1999') && s.includes('九二一')),
+      hasJieyan: chips.some(s => s.includes('1987') && s.includes('解嚴'))
     };
   });
   if (land.nianci) errs.push('年次 on landing');
@@ -50,7 +56,10 @@ async function shot(page, name){
   if (!land.counter) errs.push('missing counter copy');
   if (!land.bubble) errs.push('missing bubble');
   if (!land.header) errs.push('missing header');
+  if (land.lineVisible) errs.push('extra tile still visible');
   if (land.title !== '1980重來一次') errs.push('landing title: '+land.title);
+  if (land.chipCount !== 7) errs.push('expected 7 event chips, got '+land.chipCount);
+  if (!land.has921 || !land.hasJieyan) errs.push('missing event chips');
   await shot(p1, '00-preview-title.png');
   await shot(p1, '00-landing-mobile.png');
 
@@ -58,6 +67,15 @@ async function shot(page, name){
   const pd = await desk.newPage(); collect(pd, errs);
   await pd.goto(BASE, { waitUntil:'networkidle', timeout:30000 });
   await shot(pd, '00-landing-desktop.png');
+
+  await p1.click('a.ychip[href*="eq1999"]');
+  await p1.waitForSelector('#r-c, #s-form');
+  const chipOpen = await p1.locator('main').innerText();
+  if (!/九二一/.test(chipOpen)) errs.push('chip did not open 九二一切片: '+chipOpen.slice(0,80));
+  if (!/1980剛成家/.test(chipOpen) || !/1980剛出生/.test(chipOpen)) errs.push('chip missing role pick');
+  await shot(p1, '07-event-chip.png');
+  await p1.click('#s-back');
+  await p1.waitForSelector('a.tile-home');
 
   await p1.click('a.tile-home');
   await p1.waitForSelector('.slice-card, main');

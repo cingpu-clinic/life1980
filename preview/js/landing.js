@@ -10,9 +10,21 @@
   if (typeof gcShowStartCount === 'function'){
     gcShowStartCount(document.getElementById('playcount'), { land: true });
   }
+  const showNb = typeof PREVIEW_CFG !== 'undefined' && PREVIEW_CFG.EXTRA_ENABLED;
+  const tiles = document.querySelector('.tiles');
   const a = document.getElementById('tile-line');
+  if (showNb && tiles) tiles.classList.add('show-extra');
   if (!a) return;
-  const url = (typeof PREVIEW_CFG !== 'undefined') ? PREVIEW_CFG.LINE_OA : '';
+  if (!showNb){
+    a.setAttribute('hidden', '');
+    a.setAttribute('aria-hidden', 'true');
+    a.tabIndex = -1;
+    return;
+  }
+  a.removeAttribute('hidden');
+  a.removeAttribute('aria-hidden');
+  a.tabIndex = 0;
+  const url = PREVIEW_CFG.LINE_OA || '';
   if (!url || /TODO/i.test(url)){
     a.addEventListener('click', function(e){
       e.preventDefault();

@@ -293,7 +293,7 @@ function renderSliceMenu(){
 function renderRolePick(id){
   const sl = sliceById(id); if (!sl) return renderSliceMenu();
   $('#app').innerHTML = `<main class="slice">
-    <button class="link" id="s-back">← 切片清單</button>
+    <button class="link" id="s-back">${openedFromChip() ? '← 回首頁' : '← 切片清單'}</button>
     <p class="s-kicker">${sl.year}・民國 ${sl.year-1911} 年</p>
     <h2>${esc(sl.title)}</h2>
     <p>${esc(sl.scene)}</p>
@@ -304,13 +304,13 @@ function renderRolePick(id){
     <button class="big ghost" id="r-p">1980剛成家<small>爸媽，這年 ${sl.pAge} 歲</small></button>
   </main>`;
   bindVoice([sl.title, sl.scene, sl.warn||'']);
-  $('#s-back').onclick = renderSliceMenu;
-  $('#r-c').onclick = () => startSliceAnswer(sl, 'c', null);
-  $('#r-p').onclick = () => startSliceAnswer(sl, 'p', null);
+  $('#s-back').onclick = openedFromChip() ? backFromChip : (window.PREVIEW_ROUTE === 'family' ? renderParentHub : renderSliceMenu);
+  $('#r-c').onclick = () => startSliceAnswer(sl, 'c', null, false);
+  $('#r-p').onclick = () => startSliceAnswer(sl, 'p', null, false);
 }
 
 function startSliceAnswer(sl, role, incoming, fromGame){
-  sliceCtx = { mode:'answer', sl, role, incoming, fromGame, returnTo: fromGame ? () => { if (typeof render === 'function') render(true); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else if (window.PREVIEW_HOME) location.href=window.PREVIEW_HOME; else renderTitle(); } : (window.PREVIEW_ROUTE === 'family' ? renderParentHub : renderSliceMenu) };
+  sliceCtx = { mode:'answer', sl, role, incoming, fromGame, returnTo: fromGame ? () => { if (typeof render === 'function') render(true); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else if (window.PREVIEW_HOME) location.href=window.PREVIEW_HOME; else renderTitle(); } : (openedFromChip() ? backFromChip : (window.PREVIEW_ROUTE === 'family' ? renderParentHub : renderSliceMenu)) };
   const qs = sliceQ(sl, role);
   const ch = sliceChoices(sl, role);
   const opts = ch.map(c => `<label class="s-opt"><input type="radio" name="ch" value="${c.id}"><span><b>${esc(c.t)}</b></span></label>`).join('');
@@ -335,6 +335,7 @@ function startSliceAnswer(sl, role, incoming, fromGame){
   $('#s-back').onclick = () => {
     if (fromGame) { if (typeof render === 'function') render(true); }
     else if (incoming) { location.href = (window.PREVIEW_HOME || '../'); }
+    else if (openedFromChip()) renderRolePick(sl.id);
     else if (window.PREVIEW_ROUTE === 'family') renderParentHub();
     else renderRolePick(sl.id);
   };
@@ -408,7 +409,7 @@ function showShare(sl, payload, fromGame){
     catch(e){ prompt('請複製這個連結：', url); }
   };
   const cont = () => {
-    const after = () => { if (fromGame && typeof render === 'function') render(true); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else renderSliceMenu(); };
+    const after = () => { if (fromGame && typeof render === 'function') render(true); else if (openedFromChip()) backFromChip(); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else renderSliceMenu(); };
     if (sl.id === 'night') maybeInvite('night', after); else after();
   };
   $('#sh-next').onclick = cont;
@@ -443,7 +444,7 @@ function showReveal(sl, payload, iAmSecond, fromGame){
   </main>`;
   bindVoice([sl.title, sl.scene, '你們各自怎麼選', sl.warn||'']);
   const later = () => {
-    const after = () => { if (fromGame && typeof render === 'function') render(true); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else if (window.PREVIEW_HOME) location.href=window.PREVIEW_HOME; else renderTitle(); };
+    const after = () => { if (fromGame && typeof render === 'function') render(true); else if (openedFromChip()) backFromChip(); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else if (window.PREVIEW_HOME) location.href=window.PREVIEW_HOME; else renderTitle(); };
     if (sl.id === 'night') maybeInvite('night', after); else after();
   };
   const nb = $('#rv-nb');
@@ -464,18 +465,40 @@ function showReveal(sl, payload, iAmSecond, fromGame){
   };
 }
 
+function readOpenSliceId(){
+  try {
+    const u = new URL(location.href);
+    const q = u.searchParams.get('slice');
+    if (q) return q;
+    const h = u.hash || '';
+    const m = h.match(/[#&]slice=([^&]+)/);
+    return m ? decodeURIComponent(m[1]) : null;
+  } catch(e){ return null; }
+}
+function openedFromChip(){
+  return !!readOpenSliceId();
+}
+function backFromChip(){
+  const home = window.PREVIEW_HOME || '../';
+  location.href = home;
+}
+
 function SlicesBoot(){
   const inc = readIncoming();
-  if (!inc) return false;
-  const sl = sliceById(inc.id);
-  if (!sl){ alert('這個分享連結已無法開啟，可能是較舊的版本。'); return false; }
-  if (inc.a && inc.b){ showReveal(sl, inc, false, false); return true; }
-  if (inc.a){
-    const role = otherRole(inc.a.r);
-    startSliceAnswer(sl, role, inc, false);
-    return true;
+  if (inc){
+    const sl = sliceById(inc.id);
+    if (!sl){ alert('這個分享連結已無法開啟，可能是較舊的版本。'); return true; }
+    if (inc.a && inc.b){ showReveal(sl, inc, false, false); return true; }
+    if (inc.a){
+      const role = otherRole(inc.a.r);
+      startSliceAnswer(sl, role, inc, false);
+      return true;
+    }
   }
-  return false;
+  const sl = sliceById(readOpenSliceId() || '');
+  if (!sl) return false;
+  renderRolePick(sl.id);
+  return true;
 }
 
 

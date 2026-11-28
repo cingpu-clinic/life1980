@@ -1,4 +1,4 @@
-/* 1980年在台灣出生 — 靜態資料（史實數值見 research/timeline.md） */
+/* 1980重來一次 — 靜態資料（史實數值見 research/timeline.md） */
 'use strict';
 
 // 勞動部 歷年基本工資／最低工資（月薪）✅

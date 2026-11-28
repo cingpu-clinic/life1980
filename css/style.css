@@ -1,4 +1,4 @@
-/* 1980年在台灣出生 — 復古但乾淨：課本紙、月曆、映像管電視 */
+/* 1980重來一次 — 復古但乾淨：課本紙、月曆、映像管電視 */
 :root{
   --paper:#f6efe0; --paper2:#fffaf0; --ink:#2b2b2b; --muted:#6b6257;
   --red:#c0392b; --red2:#e74c3c; --navy:#1f3a5f; --gold:#f1c40f; --green:#2f6b4f;
@@ -22,7 +22,7 @@ h1,h2,h3,h4{line-height:1.35}
 .tv{background:#5b4636;border-radius:28px;padding:18px 18px 14px;box-shadow:0 8px 0 #3d2e23,0 12px 30px rgba(0,0,0,.25);margin:0 auto 1.2rem;max-width:420px}
 .tv-screen{background:radial-gradient(ellipse at center,#fdf6e3 0%,#e8dcc0 70%,#cdbf9f 100%);border-radius:40px/30px;padding:1.6rem 1rem;border:6px solid #2b211a;position:relative;overflow:hidden}
 .tv-screen:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.04) 0 2px,transparent 2px 4px);pointer-events:none}
-.tv-screen h1{font-size:2.3rem;margin:.2rem 0;color:var(--red);letter-spacing:.08em;text-shadow:2px 2px 0 #fff}
+.tv-screen h1{font-size:2.55rem;margin:.15rem 0 .25rem;color:var(--red);letter-spacing:.06em;text-shadow:2px 2px 0 #fff}
 .tv-small{margin:0;color:var(--navy);letter-spacing:.2em;font-size:.8rem}
 .tv-sub{margin:0;color:var(--navy);font-weight:700}
 .tv-knobs{display:flex;justify-content:flex-end;gap:12px;padding-top:10px}

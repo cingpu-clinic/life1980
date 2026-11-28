@@ -1,4 +1,4 @@
-/* 1980年在台灣出生 — 遊戲引擎 */
+/* 1980重來一次 — 遊戲引擎 */
 'use strict';
 const SAVE_KEY = 'life1980_born_v1';
 const PREF_KEY = 'life1980_born_prefs';
@@ -325,7 +325,7 @@ function computeEnding(){
   const st = S.st;
   const cands = [];
   const add = (t, sc, d) => cands.push({t, sc, d});
-  add('69年次的平凡英雄', 30, '沒有驚天動地，但每一年都認真活過。');
+  add('1980年的平凡英雄', 30, '沒有驚天動地，但每一年都認真活過。');
   if (nw >= 30000000) add('人生勝利組・財富自由', 60 + nw/1e6, '存款數字多到要用「千萬」來算。');
   if (S.career === 'tech') add(nw >= 15000000 ? '護國神山爆肝戰士' : '竹科工程師', 55, '從分紅配股到 AI 熱潮，青春都獻給了晶圓。');
   if (S.career === 'civil') add('鐵飯碗守護者', 50, '穩定就是幸福，年金改革也撐過來了。');

@@ -428,7 +428,7 @@ E([
 {id:'r_meet_app', w:s => s.age >= 22 && s.age <= 34 ? 45 : 18, repeat:true, gap:3, a:[30,46], ys:[2014,2026], cond:s => !s.partner, title:'交友軟體',
  tx:'朋友幫你下載了交友軟體，往右滑是喜歡，往左滑是不喜歡。',
  ch:[
-  {t:'認真滑一滑', odds:{p:0.4, win:{act:s => { makePartner(); applyFx({happy:8}); addMem(`在交友軟體上認識了${s.partner.nick}。`, 4); return `配對成功！${s.partner.nick}跟你一樣是69年次，你們聊小虎隊聊到天亮。`; }}, lose:{fx:{happy:-3}, r:'滑了一個月，配對到的不是保險業務就是投資詐騙。'}}},
+  {t:'認真滑一滑', odds:{p:0.4, win:{act:s => { makePartner(); applyFx({happy:8}); addMem(`在交友軟體上認識了${s.partner.nick}。`, 4); return `配對成功！${s.partner.nick}跟你一樣是1980年出生，你們聊小虎隊聊到天亮。`; }}, lose:{fx:{happy:-3}, r:'滑了一個月，配對到的不是保險業務就是投資詐騙。'}}},
   {t:'刪掉，一個人也很好', fx:{happy:3}, r:'你決定把時間留給自己。'}
  ]},
 {id:'r_meet_reunion', w:s => s.age >= 22 && s.age <= 34 ? 45 : 18, repeat:true, gap:3, a:[25,40], cond:s => !s.partner, title:'同學婚禮上的重逢',
@@ -622,7 +622,7 @@ E([
   {t:'接受它，平凡也是一種幸福', fx:{happy:4, health:2}, r:'你泡了一杯茶，坐在陽台看夕陽。'}
  ]},
 {id:'r_presbyopia', a:[42,46], title:'老花眼',
- tx:'你發現看手機要拿得越來越遠，菜單上的字越來越小。', fx:{happy:-2}, r:'你配了第一副老花眼鏡。店員說：「很多69年次的都開始了喔。」'},
+ tx:'你發現看手機要拿得越來越遠，菜單上的字越來越小。', fx:{happy:-2}, r:'你配了第一副老花眼鏡。店員說：「很多1980年出生的都開始了喔。」'},
 {id:'r_mahjong', a:[20,46], repeat:true, gap:5, title:'過年打麻將',
  tx:'過年回老家，叔叔伯伯們拉你上桌：「來來來，三缺一！」',
  ch:[

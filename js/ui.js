@@ -1,4 +1,4 @@
-/* 1980年在台灣出生 — 畫面 */
+/* 1980重來一次 — 畫面 */
 'use strict';
 
 function bar(label, v, cls){
@@ -102,8 +102,8 @@ function modal(html){
 function renderTitle(){
   const saved = load();
   $('#app').innerHTML = `<main class="title">
-    <div class="tv"><div class="tv-screen"><p class="tv-small">民國六十九年・西元一九八〇</p><h1>1980年<br>在台灣出生</h1><p class="tv-sub">69年次人生模擬器</p></div><div class="tv-knobs"><i></i><i></i></div></div>
-    <p class="lead">從老三台、聯考、BB.Call，到 MSN、22K、疫情——<br>重新活一次你的46年。</p>
+    <div class="tv"><div class="tv-screen"><p class="tv-small">民國六十九年・西元一九八〇</p><h1>1980<br>重來一次</h1><p class="tv-sub">人生模擬</p></div><div class="tv-knobs"><i></i><i></i></div></div>
+    <p class="lead">從 BB.Call、聯考到 22K……<br>你的人生，重來一次會一樣嗎？</p>
     ${saved ? `<button id="cont" class="big">繼續上次的人生（${esc(saved.name)}・${saved.phase === 'play' ? saved.age + '歲' : '已完結'}）</button>` : ''}
     <button id="new" class="big ${saved ? 'ghost' : ''}">開始新的人生</button>
     <button id="font" class="link">🔠 字體大小</button>
@@ -162,7 +162,7 @@ function renderEnd(){
   $('#app').innerHTML = `<main class="end">
     <div class="result" id="card">
       <div class="r-head"><span>${over ? '人生謝幕' : '人生期中考成績單'}</span><span>民國${roc(over ? S.year - 1 : 2026)}年</span></div>
-      <div class="r-name">${esc(S.name)} <small>${over ? `享壽 ${S.age - 1} 歲` : '46 歲'}・69年次</small></div>
+      <div class="r-name">${esc(S.name)} <small>${over ? `享壽 ${S.age - 1} 歲` : '46 歲'}・1980年出生</small></div>
       <div class="r-title"><small>稱號</small>${esc(E.main.t)}</div>
       <p class="r-desc">${esc(E.main.d)}</p>
       ${E.badges.length ? `<div class="r-badges">${E.badges.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}
@@ -171,7 +171,7 @@ function renderEnd(){
       <h4>人生總結</h4><p class="r-sum">${esc(lifeSummaryText())}</p>
       <h4>關鍵回憶</h4><ol class="r-mem">${E.mems.map(m => `<li><b>${m.y}・${m.age}歲</b> ${esc(m.t)}</li>`).join('')}</ol>
       ${over ? '' : sparkline()}
-      <p class="r-foot">《1980年在台灣出生》69年次人生模擬器</p>
+      <p class="r-foot">《1980重來一次》</p>
     </div>
     <button id="png" class="big">🖼️ 下載結果圖卡</button>
     <button id="share" class="big ghost">📤 分享／複製結果文字</button>
@@ -186,11 +186,11 @@ function renderEnd(){
   $('#again').onclick = () => { if (confirm('重新投胎？目前的人生會被覆蓋。')) { clearSave(); S = null; draft = null; drawDraft(); renderCreate(); } };
 }
 function shareTextBody(E){
-  return `【1980年在台灣出生】我是${S.name}，${S.phase === 'over' ? '走完了一生' : '活到46歲'}，得到稱號「${E.main.t}」！\n${lifeSummaryText()}\n關鍵回憶：\n${E.mems.slice(0,3).map(m => `・${m.y}年 ${m.t}`).join('\n')}\n#69年次 #1980年在台灣出生${location.protocol.startsWith('http') ? '\n' + location.href.split('#')[0] : ''}`;
+  return `【1980重來一次】我是${S.name}，${S.phase === 'over' ? '走完了一生' : '活到46歲'}，得到稱號「${E.main.t}」！\n${lifeSummaryText()}\n關鍵回憶：\n${E.mems.slice(0,3).map(m => `・${m.y}年 ${m.t}`).join('\n')}\n#1980重來一次 #1980年出生${location.protocol.startsWith('http') ? '\n' + location.href.split('#')[0] : ''}`;
 }
 async function shareText(E){
   const t = shareTextBody(E);
-  try { if (navigator.share) { await navigator.share({title:'1980年在台灣出生', text:t}); return; } } catch(e){}
+  try { if (navigator.share) { await navigator.share({title:'1980重來一次', text:t}); return; } } catch(e){}
   try { await navigator.clipboard.writeText(t); alert('已複製結果文字，可以貼到 LINE 或臉書囉！'); }
   catch(e){ modal(`<h2>複製這段文字</h2><textarea class="copy" rows="10">${esc(t)}</textarea>`); }
 }
@@ -209,10 +209,10 @@ function drawCard(E){
   const F = '"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif';
   x.fillStyle = '#f4ecd8'; x.fillRect(0,0,1080,1500);
   x.fillStyle = '#c0392b'; x.fillRect(0,0,1080,150);
-  x.fillStyle = '#fff'; x.font = `bold 52px ${F}`; x.fillText('1980年在台灣出生', 60, 95);
+  x.fillStyle = '#fff'; x.font = `bold 52px ${F}`; x.fillText('1980重來一次', 60, 95);
   x.font = `32px ${F}`; x.fillText(S.phase === 'over' ? '人生謝幕' : '人生期中考成績單・民國115年', 600, 95);
   x.fillStyle = '#2c3e50'; x.font = `bold 72px ${F}`; x.fillText(S.name, 60, 260);
-  x.font = `36px ${F}`; x.fillStyle = '#555'; x.fillText(S.phase === 'over' ? `享壽 ${S.age-1} 歲・69年次` : '46 歲・69年次', 60, 320);
+  x.font = `36px ${F}`; x.fillStyle = '#555'; x.fillText(S.phase === 'over' ? `享壽 ${S.age-1} 歲・1980年出生` : '46 歲・1980年出生', 60, 320);
   x.fillStyle = '#1f4e79'; x.fillRect(60, 360, 960, 150);
   x.fillStyle = '#ffd966'; x.font = `30px ${F}`; x.fillText('稱號', 90, 405);
   x.fillStyle = '#fff'; x.font = `bold 60px ${F}`; x.fillText(E.main.t, 90, 480);
@@ -228,13 +228,13 @@ function drawCard(E){
   x.font = `28px ${F}`; x.fillStyle = '#333';
   for (const m of E.mems.slice(0,5)){ if (y > 1400) break; y = wrapText(x, `・${m.y}年 ${m.t}`, 60, y, 960, 40, 2); }
   x.fillStyle = '#c0392b'; x.fillRect(0, 1440, 1080, 60);
-  x.fillStyle = '#fff'; x.font = `26px ${F}`; x.fillText('#69年次  #1980年在台灣出生', 60, 1480);
+  x.fillStyle = '#fff'; x.font = `26px ${F}`; x.fillText('#1980重來一次  #1980年出生', 60, 1480);
   return c;
 }
 function downloadCard(E){
   try {
     const c = drawCard(E);
-    const a = document.createElement('a'); a.download = `1980台灣出生_${S.name}.png`; a.href = c.toDataURL('image/png');
+    const a = document.createElement('a'); a.download = `1980重來一次_${S.name}.png`; a.href = c.toDataURL('image/png');
     document.body.appendChild(a); a.click(); a.remove();
   } catch(e){ alert('圖卡產生失敗，請改用截圖分享。'); }
 }

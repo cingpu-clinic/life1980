@@ -22,7 +22,7 @@ function enterUni(s, tier, years){
 E([
 /* ===== 出生與童年 ===== */
 {id:'m_birth', k:'must', y:1980, ord:0, title:'哇——！你出生了',
- tx:s => `民國69年，你在${BIRTHPLACES[s.bp].name}呱呱落地。${FAMILIES[s.fam].desc}\n${s.gender==='M' ? '阿公樂得到處發紅蛋：「是查埔的！」' : '阿嬤抱著你直說：「這个查某囡仔生做足古錐！」'}`,
+ tx:s => `1980年（民國69年），你在${BIRTHPLACES[s.bp].name}呱呱落地。${FAMILIES[s.fam].desc}\n${s.gender==='M' ? '阿公樂得到處發紅蛋：「是查埔的！」' : '阿嬤抱著你直說：「這个查某囡仔生做足古錐！」'}`,
  mem:'1980年，在{place}呱呱落地。', mw:1},
 {id:'m_zhuazhou', k:'must', a:[1,1], title:'抓周大典',
  tx:'週歲生日，大人在竹篩上擺了書、算盤、印章、雞腿和一支玩具麥克風，全家屏息看你要抓什麼。',

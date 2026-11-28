@@ -1,7 +1,7 @@
 {
-  "name": "1980年在台灣出生｜69年次人生模擬器",
-  "short_name": "1980台灣出生",
-  "description": "從老三台、聯考、BB.Call到MSN、22K、疫情，重新活一次69年次的46年人生。",
+  "name": "1980重來一次",
+  "short_name": "1980重來一次",
+  "description": "從BB.Call、聯考到22K……你1980年出生的人生，重來一次會一樣嗎？玩到46歲看你拿到什麼人生稱號。",
   "lang": "zh-Hant-TW",
   "start_url": "./index.html",
   "scope": "./",

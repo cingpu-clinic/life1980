@@ -1,5 +1,5 @@
-/* 1980年在台灣出生 — Service Worker：離線快取（改版時請更新 CACHE 版本號） */
-const CACHE = 'life1980-v1.2';
+/* 1980重來一次 — Service Worker：離線快取（改版時請更新 CACHE 版本號） */
+const CACHE = 'life1980-v1.3';
 const ASSETS = [
   './', './index.html', './manifest.json', './css/style.css',
   './js/data.js', './js/game.js', './js/events-core.js', './js/events-history.js', './js/events-life.js', './js/ui.js',

@@ -490,6 +490,7 @@ function SlicesBoot(){
 
 
 function renderParentHub(){
+  if (typeof renderTitle === 'function'){ renderTitle(); return; }
   sliceCtx = { mode:'parent-hub', returnTo: renderTitle };
   const cards = SLICES.map(s => `<button class="slice-card ${s.featured?'feat':''}" data-id="${s.id}">
     <span class="sc-y">${s.year}</span>
@@ -501,12 +502,11 @@ function renderParentHub(){
     <a class="back-home" href="${window.PREVIEW_HOME || '../'}">← 回首頁</a>
     <p class="s-kicker">從 24 歲開始</p>
     <h2>1980剛成家</h2>
-    <p>1980 年，你大約二十四歲，剛成家，孩子也在這一年出生。下面這些時間切片，請用爸媽的視角來選，選完可以傳給家人，看「1980剛出生」會怎麼答。</p>
-    <aside class="s-note">完整的「剛成家」人生路線還在準備中。現在先從這些當年的選擇開始。</aside>
+    <p>1980 年，你大約二十四歲，剛成家，孩子也在這一年出生。從這裡開始走完整個人生，也可以從首頁的時間切片挑一年來玩。</p>
     ${vbar()}
     <div class="slice-list">${cards}</div>
   </main>`;
-  bindVoice(['1980剛成家。1980 年，你大約二十四歲，剛成家，孩子也在這一年出生。下面這些時間切片，請用爸媽的視角來選。完整的剛成家人生路線還在準備中。']);
+  bindVoice(['1980剛成家。1980 年，你大約二十四歲，剛成家，孩子也在這一年出生。']);
   document.querySelectorAll('.slice-card').forEach(b => b.onclick = () => {
     const sl = sliceById(b.dataset.id);
     if (sl) startSliceAnswer(sl, 'p', null, false);
@@ -522,7 +522,7 @@ window.Slices = {
   openFromGame(id){
     const sl = sliceById(id);
     if (!sl) return;
-    startSliceAnswer(sl, 'c', null, true);
+    startSliceAnswer(sl, (window.PREVIEW_ROUTE === 'family' ? 'p' : 'c'), null, true);
   },
   maybeInviteEnding(after){ return maybeInvite('ending', after); },
   shareUrl, encode: encodeSlice, decode: decodeSlice

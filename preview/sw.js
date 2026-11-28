@@ -1,11 +1,11 @@
 /* 1980重來一次 預覽版 Service Worker（範圍僅 /preview/） */
-const CACHE = 'life1980-preview-v4';
+const CACHE = 'life1980-preview-v5';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './css/style.css', './css/landing.css',
   './js/config.js', './js/goat.js', './js/track.js', './js/voice.js',
   './js/data.js', './js/game.js', './js/events-core.js', './js/events-history.js',
-  './js/events-life.js', './js/ui.js', './js/slices.js', './js/landing.js',
+  './js/events-life.js', './js/events-family.js', './js/ui.js', './js/slices.js', './js/landing.js',
   './img/hibiscus.svg', './img/tile-house.svg', './img/tile-album.svg',
   './img/event-1987.svg', './img/event-1990.svg', './img/event-1998.svg', './img/event-1999.svg',
   './img/event-2003.svg', './img/event-2008.svg', './img/event-2009.svg', './img/event-2020.svg',

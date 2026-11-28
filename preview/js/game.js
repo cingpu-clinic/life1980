@@ -1,9 +1,17 @@
 /* 1980重來一次 — 遊戲引擎 */
 'use strict';
-const SAVE_KEY = 'life1980_preview_save_v1';
+const IS_FAMILY = (typeof window !== 'undefined' && window.PREVIEW_ROUTE === 'family')
+  || (typeof globalThis !== 'undefined' && globalThis.PREVIEW_ROUTE === 'family');
+const SAVE_KEY = IS_FAMILY ? 'life1980_preview_family_v1' : 'life1980_preview_save_v1';
 const PREF_KEY = 'life1980_preview_prefs';
-const END_AGE = 46;           // 2026
+const START_AGE = IS_FAMILY ? 24 : 0;
+const END_AGE = IS_FAMILY ? 70 : 46;           // 2026
+const BIRTH_YEAR = IS_FAMILY ? 1956 : 1980;
 const STATN = {health:'健康', happy:'快樂', smarts:'智力', social:'人脈'};
+const GIVEN_1956 = {
+  M:['志明','文雄','建國','國強','榮華','明德','正雄','武雄','春生','金龍','家興','忠義'],
+  F:['淑芬','美惠','秀英','麗華','玉蘭','美玲','淑惠','秀貞','素珍','秋桂','春嬌','惠美']
+};
 let S = null;
 
 /* ---------- 小工具 ---------- */
@@ -248,15 +256,20 @@ function yearEconomy(){
       lines.push(`${CAREERS[S.career].name}，月薪約 ${fmtMoney(S.salary)}（含年終一年約 ${fmtMoney(income)}）`);
     }
     S.workYears++;
+  } else if (S.stage === 'retired'){
+    const last = S.salary || mw * 1.6;
+    const rate = S.flags.civilPension ? 0.65 : 0.35;
+    income = Math.round(last * 12 * rate);
+    lines.push(`退休金／勞保給付，今年約 ${fmtMoney(income)}`);
   } else if (S.stage === 'army'){ income = 6000 * 12; lines.push('當兵薪餉（勉強夠買菸跟飲料）'); }
   else if (S.stage === 'abroad'){ cost += 250000; lines.push('海外留學生活費 -25萬'); }
-  else if (S.stage === 'seek' || S.stage === 'jobless'){ cost += mw * 6; lines.push('待業中，靠存款和爸媽接濟'); }
-  if (S.age >= 18 && (S.stage === 'work' || S.flags.indep)){
-    // 基本開銷＋隨收入膨脹的生活水準＋養小孩＋房租
-    let living = mw * 12 * 0.8 + S.salary * 12 * 0.3 + kidCount() * mw * 12 * 0.35;
+  else if (S.stage === 'seek' || S.stage === 'jobless'){ cost += mw * 6; lines.push(IS_FAMILY ? '待業中，靠存款和身邊的人接濟' : '待業中，靠存款和爸媽接濟'); }
+  if (S.age >= 18 && (S.stage === 'work' || S.stage === 'retired' || S.flags.indep)){
+    const deps = IS_FAMILY ? S.kids.filter(k => S.year - k.born < 22).length : kidCount();
+    let living = mw * 12 * 0.8 + (S.salary || mw) * 12 * (S.stage === 'retired' ? 0.15 : 0.3) + deps * mw * 12 * 0.35;
     if (!S.house && !S.flags.homeParents) living += mw * 12 * 0.3;
     cost += Math.round(living);
-    lines.push(`生活開銷${kidCount() ? '（含養小孩）' : ''} -${fmtMoney(living)}`);
+    lines.push(`生活開銷${deps ? '（含養小孩）' : ''} -${fmtMoney(living)}`);
   }
   if (S.flags.studentLoan && S.stage === 'student'){ cost += 50000; lines.push('就學貸款與學費 -5萬'); }
   if (S.house && S.house.loan > 0){
@@ -271,9 +284,22 @@ function yearEconomy(){
     lines.push(`股票${d >= 0 ? '賺' : '賠'} ${fmtMoney(Math.abs(d))}（大盤約 ${r >= 0 ? '+' : ''}${r}%）`);
   }
   if (S.house){ const g = (housePerPing(S.house.region, y+1) / housePerPing(S.house.region, y)) - 1; S.house.value = Math.round(S.house.value * (1 + g)); }
-  // 老化與心情回歸
-  if (S.age >= 30) S.st.health = clamp(S.st.health - (S.age >= 43 ? 2 : S.age >= 37 ? 1.5 : 1));
-  if (S.future && S.age >= 60) S.st.health = clamp(S.st.health - (S.age >= 75 ? 4 : 2));
+  // 老化與心情回歸（成家路線會把抽菸、血壓、運動等選擇算進去）
+  let drain = 0;
+  if (IS_FAMILY){
+    if (S.age >= 30) drain += (S.age >= 60 ? 1.8 : S.age >= 50 ? 1.5 : S.age >= 43 ? 1.2 : S.age >= 37 ? 1 : 0.7);
+    if (S.flags.smoker) drain += 0.8;
+    if (S.flags.htn && !S.flags.htnMeds) drain += 1.0;
+    else if (S.flags.htn && S.flags.htnMeds) drain += 0.35;
+    if (S.flags.diabetes && !S.flags.dmCare) drain += 1.4;
+    else if (S.flags.diabetes && S.flags.dmCare) drain += 0.35;
+    if (S.flags.exercise) drain -= 0.8;
+    if (S.flags.lowSalt) drain -= 0.25;
+  } else if (S.age >= 30){
+    drain += (S.age >= 43 ? 2 : S.age >= 37 ? 1.5 : 1);
+  }
+  if (S.future && S.age >= 60) drain += (S.age >= 75 ? 4 : 2);
+  if (drain) S.st.health = clamp(S.st.health - drain);
   S.st.happy = clamp(S.st.happy + (55 - S.st.happy) * 0.12);
   if (S.age >= 18){ S.st.smarts = clamp(S.st.smarts + (55 - S.st.smarts) * 0.04); S.st.social = clamp(S.st.social + (55 - S.st.social) * 0.07); }
   if (S.partner){ S.partner.love = clamp(S.partner.love - 1 + (S.st.happy > 60 ? 1 : 0)); }
@@ -312,13 +338,32 @@ function drawDraft(keepGender){
   const bpk = pick(Object.keys(BIRTHPLACES));
   const fams = Object.keys(FAMILIES).filter(k => !FAMILIES[k].bp || FAMILIES[k].bp.includes(bpk));
   const famk = bpk === 'juancun' && chance(0.6) ? 'military' : pick(fams);
-  const sur = pick(SURNAMES), giv = pick(GIVEN[gender]);
+  const sur = pick(SURNAMES), giv = pick((IS_FAMILY ? GIVEN_1956 : GIVEN)[gender]);
   draft = {gender, bp:bpk, fam:famk, sur, given:giv, rolls:(draft ? draft.rolls : 0)};
 }
 function newGame(){
   const d = draft, bp = BIRTHPLACES[d.bp], fam = FAMILIES[d.fam];
+  const name = (d.customName || (d.sur + d.given));
+  const given = (d.customName ? d.customName.slice(-2) : d.given);
+  if (IS_FAMILY){
+    S = {
+      ver:1, route:'family', name, given, gender:d.gender, bp:d.bp, fam:d.fam,
+      wealth:fam.wealth, year:1980, age:24,
+      st:{health:rnd(66,86), happy:rnd(58,76), smarts:rnd(42,68), social:rnd(44,70)},
+      money:0, stock:0, house:null, parents:70, partner:null, exes:0, kids:[],
+      stage:'seek', edu:'', school:'', uni:'', career:'', salary:0, perf:1, workYears:0,
+      flags:{indep:1}, seen:{}, mem:[], diary:[], nw:[], cur:null, phase:'play', future:false, maxAge:0
+    };
+    applyFx(bp.fx); applyFx(fam.fx);
+    S.money = [80000, 220000, 450000, 900000][S.wealth];
+    const sg = d.gender === 'M' ? 'F' : 'M';
+    const sn = pick(GIVEN_1956[sg]);
+    S.partner = {name: pick(SURNAMES)+sn, nick:sn, gender:sg, love:rnd(72,90), married:true, wed:1980};
+    const kg = chance(0.5) ? 'M' : 'F';
+    S.kids = [{name: pick(GIVEN[kg]), gender:kg, born:1980}];
+  } else {
   S = {
-    ver:1, name:(d.customName || (d.sur + d.given)), given:(d.customName ? d.customName.slice(-2) : d.given), gender:d.gender, bp:d.bp, fam:d.fam,
+    ver:1, name, given, gender:d.gender, bp:d.bp, fam:d.fam,
     wealth:fam.wealth, year:1980, age:0,
     st:{health:rnd(60,78), happy:rnd(55,70), smarts:rnd(36,56), social:rnd(40,58)},
     money:0, stock:0, house:null, parents:72, partner:null, exes:0, kids:[],
@@ -327,6 +372,7 @@ function newGame(){
   };
   applyFx(bp.fx); applyFx(fam.fx);
   S.money = [0, 20000, 60000, 150000][S.wealth]; // 爸媽幫你存的「紅包錢」
+  }
   let rec = (typeof getAB === 'function') ? getAB() : null;
   const replaying = !!(rec && rec.started);
   if (typeof markABStarted === 'function') rec = markABStarted();
@@ -360,7 +406,12 @@ function computeEnding(){
   if (st.happy >= 88) add('快樂至上主義者', 50, '你的快樂指數讓同學都羨慕。');
   if (st.social >= 88) add('人脈王・喜帖收集家', 50, '你的 LINE 群組多到要分資料夾。');
   if (st.smarts >= 88) add('學霸永遠是學霸', 51, '從聯考到中年，腦袋一直很靈光。');
-  if (st.health >= 75) add(S.gender === 'M' ? '凍齡男神' : '凍齡女神', 50, '46歲看起來像36歲，同學會被追問保養祕訣。');
+  if (st.health >= 75) add(S.gender === 'M' ? '凍齡男神' : '凍齡女神', 50, IS_FAMILY ? '七十歲還能自己去市場買菜，鄰居都要討教保養方法。' : '46歲看起來像36歲，同學會被追問保養祕訣。');
+  if (IS_FAMILY && S.stage === 'retired') add('終於能歇一歇', 48, '退休以後，時間開始屬於自己和家人。');
+  if (IS_FAMILY && S.flags.htnMeds) add('把身體當功課在做的人', 47, '該量血壓就量，該回診就回診，日子反而比較穩。');
+  if (IS_FAMILY && S.flags.exercise && st.health >= 60) add('公園裡的常客', 44, '散步、甩手、曬太陽，你比以前更認識自己的身體。');
+  if (IS_FAMILY && S.kids.some(k => k.child)) add('阿公阿嬤實習合格', 52, '孫子一喊，比什麼都有勁。');
+  if (IS_FAMILY && S.stage === 'work' && S.age >= 65) add('還在戰場上的七十歲', 50, '別人問你怎麼還在忙，你說動手才踏實。');
   if (kidCount() >= 3) add('爸媽界扛霸子', 60, '三個孩子，家裡永遠熱鬧。');
   else if (kidCount() >= 1) add(S.gender === 'M' ? '超級奶爸' : '超級媽媽', 44, '孩子是你這輩子最驕傲的作品。');
   if (!S.partner && !S.flags.divorced) add('自由自在單身貴族', 46, '一個人吃飯、旅行、追劇，自在得很。');
@@ -374,7 +425,7 @@ function computeEnding(){
   const badges = cands.slice(1, 4).map(c => c.t);
   // 關鍵回憶：先從每個人生階段（童年／青春／青年／中年）各挑權重最高的一則，再依權重補滿五則
   const mems = [...S.mem].sort((a,b) => b.w - a.w || Math.random() - 0.5);
-  const bands = [[0,12],[13,22],[23,34],[35,200]];
+  const bands = IS_FAMILY ? [[24,35],[36,50],[51,60],[61,200]] : [[0,12],[13,22],[23,34],[35,200]];
   const chosen = [];
   for (const [lo,hi] of bands){ const m = mems.find(x => x.age >= lo && x.age <= hi); if (m) chosen.push(m); }
   for (const m of mems){ if (chosen.length >= 5) break; if (!chosen.includes(m)) chosen.push(m); }
@@ -383,11 +434,14 @@ function computeEnding(){
 }
 function lifeSummaryText(){
   const parts = [];
-  parts.push(`${S.name}，1980年生於${BIRTHPLACES[S.bp].name}，${FAMILIES[S.fam].name}出身。`);
+  parts.push(IS_FAMILY
+    ? `${S.name}，1956年前後生於${BIRTHPLACES[S.bp].name}，${FAMILIES[S.fam].name}出身，1980年二十四歲成家。`
+    : `${S.name}，1980年生於${BIRTHPLACES[S.bp].name}，${FAMILIES[S.fam].name}出身。`);
   if (S.school) parts.push(`高中讀${S.school}${S.uni ? `，後來進了${S.uni}` : ''}。`);
   else if (S.uni) parts.push(`後來進了${S.uni}。`);
   if (S.gender === 'M' && S.flags.served) parts.push(S.flags.altService ? '服過替代役。' : S.flags.kinmen ? '抽到「金馬獎」，在外島當過兵。' : '當過兵，饅頭數完也退伍了。');
-  if (S.career) parts.push(`現在是${CAREERS[S.career].name}。`);
+  if (S.stage === 'retired') parts.push(S.career && CAREERS[S.career] ? `已經從「${CAREERS[S.career].name}」的崗位上退休。` : '已經退休，過自己的日子。');
+  else if (S.career) parts.push(`現在是${CAREERS[S.career].name}。`);
   if (married()) parts.push(`和${S.partner.nick}結婚${S.year - (S.partner.wed || S.year)}年${kidCount() ? `，有${kidCount()}個孩子（${S.kids.map(k => k.name).join('、')}）` : ''}。`);
   else if (S.partner) parts.push(`和${S.partner.nick}交往中。`);
   else parts.push('目前單身，自在過日子。');

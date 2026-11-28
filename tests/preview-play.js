@@ -82,17 +82,39 @@ async function shot(page, name){
   await p1.waitForSelector('a.pill-home');
 
   await p1.click('a.pill-home');
-  await p1.waitForSelector('.slice-card, main');
+  await p1.waitForSelector('#new, main.title');
   const famText = await p1.locator('body').innerText();
   if (!/1980剛成家/.test(famText)) errs.push('family page missing title');
-  if (/小宇|我剛/.test(famText)) errs.push('bad name on family');
-  if (!/即將推出|還在準備中/.test(famText)) errs.push('family missing coming-soon note');
+  if (!/從 24 歲開始/.test(famText)) errs.push('family missing subtitle');
+  if (/小宇|我剛|即將推出|還在準備中|健康家庭聯絡簿|記一件近況/.test(famText)) errs.push('bad copy on family title');
+  if (!/虛構/.test(famText)) errs.push('family missing fiction note');
   await shot(p1, '04-family-mobile.png');
   await pd.goto(BASE + 'family/', { waitUntil:'networkidle' });
-  await pd.waitForSelector('.slice-card, main');
+  await pd.waitForSelector('#new, main.title');
   await shot(pd, '04-family-desktop.png');
 
-  await p1.locator('.slice-card').first().click();
+  await p1.click('#new');
+  await p1.waitForSelector('#go');
+  const createText = await p1.locator('body').innerText();
+  if (!/成家登記/.test(createText)) errs.push('family create missing 成家登記');
+  if (/呱呱落地|出生登記/.test(createText)) errs.push('family create still uses birth copy');
+  await shot(p1, '04b-family-create-mobile.png');
+  await p1.click('#go');
+  await p1.waitForSelector('.hud, main');
+  const playText = await p1.locator('body').innerText();
+  if (!/24\s*歲/.test(playText)) errs.push('family game did not start at 24: '+playText.slice(0,120));
+  if (!/1980|民國 69/.test(playText)) errs.push('family game missing 1980 start year');
+  await shot(p1, '04c-family-play-mobile.png');
+  await pd.goto(BASE + 'family/', { waitUntil:'networkidle' });
+  await pd.waitForSelector('#new, #cont, main');
+  if (await pd.locator('#new').count()) await pd.click('#new');
+  if (await pd.locator('#go').count()) await pd.click('#go');
+  await pd.waitForSelector('.hud, main');
+  await shot(pd, '04c-family-play-desktop.png');
+
+  await p1.goto(BASE + 'family/?slice=eq1999', { waitUntil:'networkidle' });
+  await p1.waitForSelector('#r-p, #s-form');
+  if (await p1.locator('#r-p').count()) await p1.click('#r-p');
   await p1.waitForSelector('#s-form');
   const kicker = await p1.locator('.s-kicker').innerText();
   if (!/1980剛成家/.test(kicker)) errs.push('first role not parent: '+kicker);
@@ -146,9 +168,9 @@ async function shot(page, name){
 
   await p1.goto(BASE, { waitUntil:'networkidle' });
   await p1.evaluate(() => localStorage.setItem('life1980_preview_ab_v1', JSON.stringify({group:'A', id:'testA', assignedAt:Date.now(), started:true})));
-  await p1.goto(BASE + 'family/', { waitUntil:'networkidle' });
-  await p1.waitForSelector('.slice-card');
-  await p1.locator('.slice-card').first().click();
+  await p1.goto(BASE + 'family/?slice=night', { waitUntil:'networkidle' });
+  await p1.waitForSelector('#r-p, #s-form');
+  if (await p1.locator('#r-p').count()) await p1.click('#r-p');
   await p1.waitForSelector('#s-form');
   await p1.locator('input[name=ch]').nth(1).check();
   await p1.click('#s-go');

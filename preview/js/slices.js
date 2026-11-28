@@ -357,7 +357,10 @@ function startSliceAnswer(sl, role, incoming, fromGame){
 function finishSliceAnswer(sl, ans, incoming, fromGame){
   markSliceDone(sl.id);
   if (typeof Track !== 'undefined') Track.levelComplete(sl.id, ans.r);
-  if (typeof gcEvent === 'function') gcEvent('event/slice-'+sl.id, 'slice '+sl.id);
+  if (typeof gcEvent === 'function'){
+    gcEvent('event/start', 'start');
+    gcEvent('event/slice-'+sl.id, 'slice '+sl.id);
+  }
   const first = incoming && incoming.a ? incoming.a : null;
   if (first && first.r !== ans.r){
     const payload = { v:1, id: sl.id, a: first, b: ans };

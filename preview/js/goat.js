@@ -8,6 +8,31 @@ function gcShouldCount(){
   if (location.protocol === 'file:') return false;
   return true;
 }
+function gcPixelUrl(path, title){
+  const p = new URLSearchParams();
+  p.set('p', path);
+  p.set('t', title || path);
+  p.set('e', 'true');
+  p.set('rnd', Math.random().toString(36).slice(2, 8));
+  try {
+    if (window.screen && screen.width) p.set('s', String(screen.width));
+    if (location.search) p.set('q', location.search);
+    if (document.referrer) p.set('r', document.referrer);
+  } catch(e){}
+  return GC_SITE + '/count?' + p.toString();
+}
+/* count.js 若沒載到（廣告阻擋、部分 in-app 瀏覽器），改走官方計數像素 GET。 */
+function gcSendPixel(path, title){
+  const url = gcPixelUrl(path, title);
+  try {
+    const img = new Image();
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    img.referrerPolicy = 'no-referrer-when-downgrade';
+    img.src = url;
+  } catch(e){}
+  try { fetch(url, { mode: 'no-cors', keepalive: true, cache: 'no-store', credentials: 'omit' }); } catch(e){}
+}
 function gcEvent(path, title){
   if (!gcShouldCount()) return;
   const send = () => {
@@ -19,7 +44,10 @@ function gcEvent(path, title){
   };
   if (send()) return;
   let n = 0;
-  const t = setInterval(() => { if (send() || ++n > 50) clearInterval(t); }, 100);
+  const t = setInterval(() => {
+    if (send()){ clearInterval(t); return; }
+    if (++n >= 100){ clearInterval(t); gcSendPixel(path, title); }
+  }, 100);
 }
 function gcShowStartCount(el, opts){
   if (!el) return;

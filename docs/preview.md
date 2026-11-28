@@ -64,7 +64,7 @@
 - `event/finish`：走到 46 歲結局
 - 預覽版另送 `event/slice-{id}`：完成一則時間切片作答
 
-`?debug=1`、localhost、`file://` 不會送出。
+`?debug=1`、localhost、`file://` 不會送出。若官方 count.js 未能及時載入，會改送 GoatCounter 的計數像素（`/count?p=event/start&e=true`），避免開始一局卻沒算到。
 
 預覽首頁在對話框與兩個入口按鈕正中間，用米色圓角卡片、細 sage 綠框顯示「已經有／N／人回到 1980 年」。正式版遊戲首頁也有醒目的人數卡片，文案為「已經有／N／人開始重來一次」。數字來自 `https://life1980.goatcounter.com/counter/event%2Fstart.json` 的 `count`。讀取失敗、尚未有資料，或公開計數仍為 0 時，顯示溫暖的後備文案（預覽：「快來當第一批回到 1980 年的人」；正式版：「快來當第一批重來一次的人」），不留空白，也不顯示假數字。公開計數器最多可能快取四小時，所以剛玩完不一定立刻看到數字增加。
 

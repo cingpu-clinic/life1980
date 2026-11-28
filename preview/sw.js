@@ -1,5 +1,5 @@
 /* 1980重來一次 預覽版 Service Worker（範圍僅 /preview/） */
-const CACHE = 'life1980-preview-v5';
+const CACHE = 'life1980-preview-v6';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './css/style.css', './css/landing.css',

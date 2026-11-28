@@ -24,6 +24,9 @@ function gcPixelUrl(path, title){
 /* count.js 若沒載到（廣告阻擋、部分 in-app 瀏覽器），改走官方計數像素 GET。 */
 function gcSendPixel(path, title){
   const url = gcPixelUrl(path, title);
+  let beaconed = false;
+  try { if (navigator.sendBeacon) beaconed = !!navigator.sendBeacon(url); } catch(e){}
+  if (beaconed) return;
   try {
     const img = new Image();
     img.alt = '';
@@ -32,6 +35,37 @@ function gcSendPixel(path, title){
     img.src = url;
   } catch(e){}
   try { fetch(url, { mode: 'no-cors', keepalive: true, cache: 'no-store', credentials: 'omit' }); } catch(e){}
+}
+function gcSendNow(path, title){
+  if (!gcShouldCount()) return;
+  gcSendPixel(path, title);
+  if (window.goatcounter && typeof window.goatcounter.count === 'function'){
+    window.goatcounter.count({ path: path, title: title || path, event: true });
+  }
+}
+const GC_START_KEY = 'life1980_preview_counted_start';
+function gcDidCountStart(){
+  try { return sessionStorage.getItem(GC_START_KEY) === '1'; } catch(e){ return false; }
+}
+function gcMarkStartCounted(){
+  try { sessionStorage.setItem(GC_START_KEY, '1'); } catch(e){}
+}
+/* 預覽首頁按鈕／路線選擇送 event/start；同一分頁稍後按「開始新的人生」不會再送。 */
+function gcCountStart(route){
+  if (!gcDidCountStart()){
+    gcSendNow('event/start', 'start');
+    gcMarkStartCounted();
+  }
+  if (route === 'family') gcSendNow('event/route-family', 'route family');
+  else if (route === 'born') gcSendNow('event/route-born', 'route born');
+}
+function gcPlainClick(ev){
+  return ev && ev.button === 0 && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey;
+}
+function gcCountStartAndGo(href, route){
+  gcCountStart(route);
+  if (!href) return;
+  setTimeout(function(){ location.href = href; }, 250);
 }
 function gcEvent(path, title){
   if (!gcShouldCount()) return;

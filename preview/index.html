@@ -2,119 +2,30 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e4e6dc">
-<meta name="description" content="你想回到 1980 年的哪一邊？1980剛成家、1980剛出生。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1980重來一次</title>
-<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="../icons/apple-touch-icon.png">
-<meta property="og:locale" content="zh_TW">
-<meta property="og:title" content="1980重來一次">
-<meta property="og:description" content="你想回到 1980 年的哪一邊？">
-<meta property="og:image" content="https://cingpu-clinic.github.io/life1980/og-image.png">
-<meta property="og:url" content="https://cingpu-clinic.github.io/life1980/preview/">
-<link rel="stylesheet" href="css/landing.css">
-<script data-goatcounter="https://life1980.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
+<link rel="canonical" href="../">
+<meta http-equiv="refresh" content="0;url=../">
+<script>
+(function(){
+  var dest = '../';
+  var familyDest = '../family/';
+  try {
+    var u = new URL(location.href);
+    if (u.searchParams.get('s') || /[#&]s=/.test(u.hash || '')) dest = familyDest;
+    dest = dest + u.search + u.hash;
+  } catch(e){}
+  function go(){ location.replace(dest); }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(rs){
+      return Promise.all(rs.filter(function(r){ return (r.scope||'').indexOf('/preview') !== -1; }).map(function(r){ return r.unregister(); }));
+    }).then(go, go);
+    setTimeout(go, 1200);
+  } else go();
+})();
+</script>
 </head>
 <body>
-<div class="wrap">
-  <div class="col">
-    <header class="head">1980重來一次</header>
-    <section class="hero">
-      <span class="avatar"><img class="hibiscus" src="img/hibiscus.svg" alt=""></span>
-      <p class="bubble">你想回到 1980 年的哪一邊？</p>
-    </section>
-    <div class="mid">
-      <div class="playcount playcount-wait" id="playcount">
-        <span class="pc-fallback">快來當第一批回到 1980 年的人</span>
-      </div>
-    </div>
-    <nav class="routes" aria-label="入口">
-      <a class="pill pill-home" href="family/">
-        <img src="img/tile-house.svg" alt="">
-        <span>1980 剛成家｜從 24 歲開始 →</span>
-      </a>
-      <a class="pill pill-born" href="born/">
-        <img src="img/tile-album.svg" alt="">
-        <span>1980 剛出生｜從 0 歲開始 →</span>
-      </a>
-    </nav>
-    <section class="years" aria-label="那些年，你怎麼選？">
-      <p class="years-kicker">那些年，你怎麼選？</p>
-      <div class="timeline-wrap">
-        <div class="timeline">
-          <a class="postcard" href="family/?slice=lift1987">
-            <span class="pin" aria-hidden="true"></span>
-            <span class="card">
-              <span class="pc-head">1987 解嚴</span>
-              <span class="pc-hook">街上突然不一樣了</span>
-              <img src="img/event-1987.svg" alt="">
-            </span>
-          </a>
-          <a class="postcard" href="family/?slice=stock1990">
-            <span class="pin" aria-hidden="true"></span>
-            <span class="card">
-              <span class="pc-head">1990 萬點崩盤</span>
-              <span class="pc-hook">一萬點之後，家裡還好嗎？</span>
-              <img src="img/event-1990.svg" alt="">
-            </span>
-          </a>
-          <a class="postcard" href="family/?slice=exam1998">
-            <span class="pin" aria-hidden="true"></span>
-            <span class="card">
-              <span class="pc-head">1998 大學聯考</span>
-              <span class="pc-hook">志願卡，你會怎麼填？</span>
-              <img src="img/event-1998.svg" alt="">
-            </span>
-          </a>
-          <a class="postcard" href="family/?slice=eq1999">
-            <span class="pin" aria-hidden="true"></span>
-            <span class="card">
-              <span class="pc-head">1999 九二一</span>
-              <span class="pc-hook">那一晚你醒著嗎？</span>
-              <img src="img/event-1999.svg" alt="">
-            </span>
-          </a>
-          <a class="postcard" href="family/?slice=sars2003">
-            <span class="pin" aria-hidden="true"></span>
-            <span class="card">
-              <span class="pc-head">2003 SARS</span>
-              <span class="pc-hook">口罩後的年少</span>
-              <img src="img/event-2003.svg" alt="">
-            </span>
-          </a>
-          <a class="postcard" href="family/?slice=cash2007">
-            <span class="pin" aria-hidden="true"></span>
-            <span class="card">
-              <span class="pc-head">2008 金融海嘯</span>
-              <span class="pc-hook">手上那筆錢，要不要動？</span>
-              <img src="img/event-2008.svg" alt="">
-            </span>
-          </a>
-          <a class="postcard" href="family/?slice=twok2009">
-            <span class="pin" aria-hidden="true"></span>
-            <span class="card">
-              <span class="pc-head">2009 22K</span>
-              <span class="pc-hook">第一份薪水，只有這麼多？</span>
-              <img src="img/event-2009.svg" alt="">
-            </span>
-          </a>
-          <a class="postcard" href="family/?slice=covid2020">
-            <span class="pin" aria-hidden="true"></span>
-            <span class="card">
-              <span class="pc-head">2020 疫情</span>
-              <span class="pc-hook">過年，回不回家？</span>
-              <img src="img/event-2020.svg" alt="">
-            </span>
-          </a>
-        </div>
-      </div>
-    </section>
-  </div>
-</div>
-<script src="js/config.js"></script>
-<script src="js/goat.js"></script>
-<script src="js/landing.js"></script>
-<script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js");</script>
+<p style="font-family:sans-serif;padding:2em;text-align:center"><a href="../">前往 1980重來一次</a></p>
 </body>
 </html>

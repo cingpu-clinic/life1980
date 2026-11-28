@@ -3,55 +3,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#c0392b">
-<meta name="description" content="從BB.Call、聯考到22K……你1980年出生的人生，重來一次會一樣嗎？玩到46歲看你拿到什麼人生稱號。">
+<meta name="theme-color" content="#e4e6dc">
+<meta name="description" content="你想回到 1980 年的哪一邊？1980剛成家、1980剛出生。">
 <title>1980重來一次</title>
-<!-- PWA / 加到主畫面 -->
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="1980重來一次">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="application-name" content="1980重來一次">
-
-<!-- 分享預覽（Open Graph / LINE / Facebook / X）
-  正式網址已填入絕對路徑（LINE 需要絕對 og:image 才抓得到圖）。
-  若之後改網域，請同步更新 og:url、og:image、twitter:image。
--->
+<meta name="apple-mobile-web-app-title" content="1980重來一次">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="1980重來一次">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:url" content="https://cingpu-clinic.github.io/life1980/">
 <meta property="og:title" content="1980重來一次">
-<meta property="og:description" content="從BB.Call、聯考到22K……你1980年出生的人生，重來一次會一樣嗎？玩到46歲看你拿到什麼人生稱號。">
+<meta property="og:description" content="你想回到 1980 年的哪一邊？1980剛成家、1980剛出生。">
 <meta property="og:image" content="https://cingpu-clinic.github.io/life1980/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="復古電視畫面上寫著「1980重來一次」">
+<meta property="og:url" content="https://cingpu-clinic.github.io/life1980/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="1980重來一次">
-<meta name="twitter:description" content="從BB.Call、聯考到22K……你1980年出生的人生，重來一次會一樣嗎？玩到46歲看你拿到什麼人生稱號。">
+<meta name="twitter:description" content="你想回到 1980 年的哪一邊？1980剛成家、1980剛出生。">
 <meta name="twitter:image" content="https://cingpu-clinic.github.io/life1980/og-image.png">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/landing.css">
 <script data-goatcounter="https://life1980.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
-<div id="app"><p style="padding:2em;text-align:center">載入中……（若一直停在這裡，請確認瀏覽器已開啟 JavaScript）</p></div>
-<script src="js/data.js"></script>
-<script src="js/game.js"></script>
-<script src="js/events-core.js"></script>
-<script src="js/events-history.js"></script>
-<script src="js/events-life.js"></script>
-<script src="js/ui.js"></script>
+<div class="wrap">
+  <div class="col">
+    <header class="head">1980重來一次</header>
+    <section class="hero">
+      <span class="avatar"><img class="hibiscus" src="img/hibiscus.svg" alt=""></span>
+      <p class="bubble">你想回到 1980 年的哪一邊？</p>
+    </section>
+    <div class="mid">
+      <div class="playcount playcount-wait" id="playcount">
+        <span class="pc-fallback">快來當第一批回到 1980 年的人</span>
+      </div>
+    </div>
+    <nav class="routes" aria-label="入口">
+      <a class="pill pill-home" href="family/">
+        <img src="img/tile-house.svg" alt="">
+        <span>1980 剛成家｜從 24 歲開始 →</span>
+      </a>
+      <a class="pill pill-born" href="born/">
+        <img src="img/tile-album.svg" alt="">
+        <span>1980 剛出生｜從 0 歲開始 →</span>
+      </a>
+    </nav>
+    <section class="years" aria-label="那些年，你怎麼選？">
+      <p class="years-kicker">那些年，你怎麼選？</p>
+      <div class="timeline-wrap">
+        <div class="timeline">
+          <a class="postcard" href="family/?slice=lift1987">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">1987 解嚴</span>
+              <span class="pc-hook">街上突然不一樣了</span>
+              <img src="img/event-1987.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=stock1990">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">1990 萬點崩盤</span>
+              <span class="pc-hook">一萬點之後，家裡還好嗎？</span>
+              <img src="img/event-1990.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=exam1998">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">1998 大學聯考</span>
+              <span class="pc-hook">志願卡，你會怎麼填？</span>
+              <img src="img/event-1998.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=eq1999">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">1999 九二一</span>
+              <span class="pc-hook">那一晚你醒著嗎？</span>
+              <img src="img/event-1999.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=sars2003">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">2003 SARS</span>
+              <span class="pc-hook">口罩後的年少</span>
+              <img src="img/event-2003.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=cash2007">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">2008 金融海嘯</span>
+              <span class="pc-hook">手上那筆錢，要不要動？</span>
+              <img src="img/event-2008.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=twok2009">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">2009 22K</span>
+              <span class="pc-hook">第一份薪水，只有這麼多？</span>
+              <img src="img/event-2009.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=covid2020">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">2020 疫情</span>
+              <span class="pc-hook">過年，回不回家？</span>
+              <img src="img/event-2020.svg" alt="">
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="js/config.js"></script>
 <script src="js/goat.js"></script>
-<script>
-// Service Worker 只在 http/https 註冊；直接開本機檔案（file://）時略過，遊戲照常可玩
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(e){ console.info('SW 註冊失敗', e); }); });
-}
-</script>
+<script src="js/landing.js"></script>
+<script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js");</script>
 </body>
 </html>

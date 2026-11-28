@@ -5,7 +5,7 @@ global.PREVIEW_ROUTE = 'family';
 global.document = {};
 const store = {};
 global.localStorage = { getItem:k => store[k] || null, setItem:(k,v) => store[k] = v, removeItem:k => delete store[k] };
-const root = path.join(__dirname, '../preview/js');
+const root = path.join(__dirname, '../js');
 const src = ['data','game','events-family'].map(f => fs.readFileSync(path.join(root, f+'.js'),'utf8')).join('\n');
 const N = +(process.env.N || 200);
 global.BAD = /\{\w+\}|undefined|NaN|\[object Object\]/;

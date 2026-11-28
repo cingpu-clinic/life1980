@@ -9,7 +9,7 @@ const RUNS = +(process.env.RUNS || 6);
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });
   page.on('dialog', d => d.accept());
-  const url = 'file://' + path.resolve(__dirname, '../index.html');
+  const url = 'file://' + path.resolve(__dirname, '../born/index.html');
   await page.goto(url);
   await page.evaluate(() => localStorage.clear());
   await page.reload();

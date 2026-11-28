@@ -1,4 +1,4 @@
-/* 1980重來一次・預覽版 — 站台設定（占位請標 TODO，等正式連結再換） */
+/* 1980重來一次 — 站台設定（占位請標 TODO，等正式連結再換） */
 'use strict';
 const PREVIEW_CFG = {
   // Optional official account URL. Unused while EXTRA_ENABLED is false.

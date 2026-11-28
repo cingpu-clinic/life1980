@@ -1,7 +1,6 @@
 /* 1980重來一次 — 畫面 */
 'use strict';
 
-function isFamily(){ return (typeof window !== 'undefined' && window.PREVIEW_ROUTE === 'family') || !!(S && S.route === 'family'); }
 function bar(label, v, cls){
   return `<div class="stat ${cls}"><span class="sl">${label}</span><span class="sb"><i style="width:${v}%"></i></span><span class="sv">${v}</span></div>`;
 }
@@ -28,7 +27,7 @@ function calendar(){
   </section>`;
 }
 function stageLabel(){
-  const m = {child:'', student:'・學生', army:'・阿兵哥', work:'・' + (CAREERS[S.career] ? CAREERS[S.career].name : '上班族'), seek:'・找工作中', abroad:'・海外留學', jobless:'・待業中', retired:'・已退休'};
+  const m = {child:'', student:'・學生', army:'・阿兵哥', work:'・' + (CAREERS[S.career] ? CAREERS[S.career].name : '上班族'), seek:'・找工作中', abroad:'・海外留學', jobless:'・待業中'};
   if (S.stage === 'child') return S.age < 6 ? '・小屁孩' : S.age < 12 ? '・國小生' : S.age < 15 ? '・國中生' : '';
   return m[S.stage] || '';
 }
@@ -37,19 +36,6 @@ function chips(delta){
   return `<div class="chips">${delta.map(([l,d,t]) => `<span class="chip ${d > 0 ? 'up' : 'down'}">${l} ${t}</span>`).join('')}</div>`;
 }
 function itemCard(it, active){
-  if (it.k === 'slice'){
-    const kindLabel = '<span class="tag slice">時間切片</span>';
-    let body = `<h3>${esc(it.title)}</h3><p class="tx">${esc(it.tx).replace(/\n/g,'<br>')}</p>`;
-    if (it.done){
-      body += `<p class="picked">👉 ${esc(it.chosen || '已看過這一題')}</p>`;
-    } else if (active){
-      body += `<div class="opts">
-        <button type="button" class="opt slice-open">打開這一題，傳給家人</button>
-        <button type="button" class="opt slice-skip">這題先跳過</button>
-      </div>`;
-    }
-    return `<article class="card k-slice ${it.done ? 'done' : ''} ${active ? 'active' : ''}">${kindLabel}${body}</article>`;
-  }
   const kindLabel = it.k === 'hist' ? '<span class="tag news">📺 新聞快報</span>' : it.k === 'must' ? '<span class="tag must">人生大事</span>' : '<span class="tag">生活點滴</span>';
   let body = `<h3>${esc(it.title)}</h3><p class="tx">${esc(it.tx).replace(/\n/g,'<br>')}</p>`;
   if (it.done){
@@ -75,27 +61,8 @@ function renderGame(scrollToActive){
   const next = active ? '' : `<button id="next" class="big">${nextLabel}</button>`;
   $('#app').innerHTML = statsHeader() + `<main class="play">${calendar()}${last}<div id="feed">${feed}</div>${next}</main>` + toolbar();
   bindToolbar();
-  const open = document.querySelector('.slice-open');
-  if (open) open.onclick = () => {
-    const it = S.cur && S.cur.items.find(x => !x.done && x.k === 'slice');
-    if (it && window.Slices) Slices.openFromGame(it.sliceId);
-  };
-  const sk = document.querySelector('.slice-skip');
-  if (sk) sk.onclick = () => {
-    const it = S.cur && S.cur.items.find(x => !x.done && x.k === 'slice');
-    if (it){ it.done = true; it.chosen = '這題先跳過'; if (S.flags) S.flags['slice_'+it.sliceId] = 1; save(); render(true); }
-  };
-  document.querySelectorAll('.opt').forEach(b => {
-    if (b.classList.contains('slice-open') || b.classList.contains('slice-skip')) return;
-    b.onclick = () => choose(+b.dataset.ci);
-  });
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.ci));
   const n = $('#next'); if (n) n.onclick = endYear;
-  if (window.Voice && Voice.bar){
-    const cal = document.querySelector('.cal');
-    if (cal && !document.getElementById('voicebar')) cal.insertAdjacentHTML('afterend', Voice.bar());
-    const parts = [document.querySelector('.cal-year') && (S.year+'年'), document.querySelector('.card.active h3') && document.querySelector('.card.active h3').textContent, document.querySelector('.card.active .tx') && document.querySelector('.card.active .tx').textContent].filter(Boolean);
-    Voice.bind(document.getElementById('app'), parts);
-  }
   if (scrollToActive){
     const el = document.querySelector('.card.active') || n || document.querySelector('.card.done:last-of-type');
     if (el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth', block:'center'});
@@ -134,35 +101,33 @@ function modal(html){
 /* ---------- 首頁與角色建立 ---------- */
 function renderTitle(){
   const saved = load();
-  const home = window.PREVIEW_HOME || '../';
-  const fam = isFamily() || (typeof window !== 'undefined' && window.PREVIEW_ROUTE === 'family');
-  const title = fam ? '1980剛成家' : '1980剛出生';
-  const lead = fam ? '從 24 歲開始，把剛成家以後的這段路再走一次，一直到 70 歲。' : '從 0 歲開始，把這四十六年再走一次。';
-  $('#app').innerHTML = `<main class="title route-enter">
-    <a class="back-home" href="${home}">← 回首頁</a>
-    <h1>${title}</h1>
-    <p class="lead">${lead}</p>
-    ${fam ? '<p class="hint">遊戲中的健康情節是虛構的，不能代替就醫。若身體不適，請尋求醫療協助。</p>' : ''}
+  $('#app').innerHTML = `<main class="title">
+    <div class="tv"><div class="tv-screen"><p class="tv-small">民國六十九年・西元一九八〇</p><h1>1980<br>重來一次</h1><p class="tv-sub">人生模擬</p></div><div class="tv-knobs"><i></i><i></i></div></div>
+    <div class="playcount playcount-wait" id="playcount"><span class="pc-fallback">快來當第一批重來一次的人</span></div>
+    <p class="lead">從 BB.Call、聯考到 22K……<br>你的人生，重來一次會一樣嗎？</p>
     ${saved ? `<button id="cont" class="big">繼續上次的人生（${esc(saved.name)}・${saved.phase === 'play' ? saved.age + '歲' : '已完結'}）</button>` : ''}
     <button id="new" class="big ${saved ? 'ghost' : ''}">開始新的人生</button>
+    <button id="font" class="link">🔠 字體大小</button>
+    <p class="fine">本遊戲為虛構人生模擬，時代事件取材自真實歷史，以日常生活角度呈現。進度自動儲存在本機瀏覽器。</p>
   </main>`;
   if (saved) $('#cont').onclick = () => { S = saved; render(true); };
-  $('#new').onclick = () => { if (saved && !confirm('開始新的「'+title+'」會覆蓋舊存檔，確定嗎？')) return; draft = null; drawDraft(); renderCreate(); };
+  $('#new').onclick = () => { if (saved && !confirm('開始新人生會覆蓋舊存檔，確定嗎？')) return; draft = null; drawDraft(); renderCreate(); };
+  $('#font').onclick = cycleFont;
+  if (typeof gcShowStartCount === 'function') gcShowStartCount(document.getElementById('playcount'));
 }
-
 function renderCreate(){
   const d = draft, bp = BIRTHPLACES[d.bp], fam = FAMILIES[d.fam];
   const bpOpts = Object.entries(BIRTHPLACES).map(([k,v]) => `<option value="${k}" ${k === d.bp ? 'selected' : ''}>${v.name}</option>`).join('');
   const famOpts = Object.entries(FAMILIES).filter(([k,v]) => !v.bp || v.bp.includes(d.bp)).map(([k,v]) => `<option value="${k}" ${k === d.fam ? 'selected' : ''}>${v.name}</option>`).join('');
   $('#app').innerHTML = `<main class="create">
-    <h2>📝 ${isFamily() || window.PREVIEW_ROUTE==='family' ? '成家登記' : '出生登記'}</h2>
-    <p class="lead small">${isFamily() || window.PREVIEW_ROUTE==='family' ? '命運抽籤決定你的出身。1980 年你二十四歲，剛成家，第一個孩子也在這年出生。' : '命運抽籤決定你的起點，也可以自己挑。'}</p>
+    <h2>📝 出生登記</h2>
+    <p class="lead small">命運抽籤決定你的起點，也可以自己挑。</p>
     <div class="form">
       <label>性別</label>
       <div class="seg"><button data-g="M" class="${d.gender === 'M' ? 'on' : ''}">👦 男生</button><button data-g="F" class="${d.gender === 'F' ? 'on' : ''}">👧 女生</button></div>
       <label for="nm">名字</label>
       <input id="nm" maxlength="6" value="${esc(d.customName || (d.sur + d.given))}">
-      <p class="hint">${isFamily() || window.PREVIEW_ROUTE==='family' ? '1950 年代常見的名字：男生「志明、文雄、建國」，女生「淑芬、美惠、秀英」' : '1980年最常見的名字：男生「家豪、志明、俊傑」，女生「怡君、雅婷、淑芬」'}</p>
+      <p class="hint">1980年最常見的名字：男生「家豪、志明、俊傑」，女生「怡君、雅婷、淑芬」</p>
       <label for="bp">出生地</label>
       <select id="bp">${bpOpts}</select>
       <p class="desc">${esc(bp.desc)}</p>
@@ -171,8 +136,7 @@ function renderCreate(){
       <p class="desc">${esc(fam.desc)}（家境：${['清苦','小康','小康','優渥'][fam.wealth]}）</p>
     </div>
     <button id="reroll" class="big ghost">🎲 命運重抽</button>
-    ${isFamily() || window.PREVIEW_ROUTE==='family' ? '<p class="hint">遊戲中的健康情節是虛構的，不能代替就醫。若身體不適，請尋求醫療協助。</p>' : ''}
-    <button id="go" class="big">${isFamily() || window.PREVIEW_ROUTE==='family' ? '成家立業！' : '呱呱落地！'}</button>
+    <button id="go" class="big">呱呱落地！</button>
     <button id="back" class="link">← 回首頁</button>
   </main>`;
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { d.gender = b.dataset.g; if (!d.customName) d.given = pick(GIVEN[d.gender]); renderCreate(); });
@@ -197,18 +161,10 @@ function renderEnd(){
   const E = computeEnding(); S.ending = {title:E.main.t};
   save();
   const over = S.phase === 'over';
-  if (!over && window.Slices && !S.flags.inviteShownB){
-    const ab = (typeof getAB === 'function') ? getAB() : null;
-    if (ab && ab.group === 'B'){
-      S.flags.inviteShownB = 1; save();
-      Slices.maybeInviteEnding(() => renderEnd());
-      return;
-    }
-  }
   $('#app').innerHTML = `<main class="end">
     <div class="result" id="card">
-      <div class="r-head"><span>${over ? '人生謝幕' : (isFamily() ? '七十歲的成績單' : '人生期中考成績單')}</span><span>民國${roc(over ? S.year - 1 : 2026)}年</span></div>
-      <div class="r-name">${esc(S.name)} <small>${over ? `享壽 ${S.age - 1} 歲` : (isFamily() ? '70 歲' : '46 歲')}・${isFamily() ? '1956 年前後出生' : '1980年出生'}</small></div>
+      <div class="r-head"><span>${over ? '人生謝幕' : '人生期中考成績單'}</span><span>民國${roc(over ? S.year - 1 : 2026)}年</span></div>
+      <div class="r-name">${esc(S.name)} <small>${over ? `享壽 ${S.age - 1} 歲` : '46 歲'}・1980年出生</small></div>
       <div class="r-title"><small>稱號</small>${esc(E.main.t)}</div>
       <p class="r-desc">${esc(E.main.d)}</p>
       ${E.badges.length ? `<div class="r-badges">${E.badges.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}
@@ -221,7 +177,7 @@ function renderEnd(){
     </div>
     <button id="png" class="big">🖼️ 下載結果圖卡</button>
     <button id="share" class="big ghost">📤 分享／複製結果文字</button>
-    ${over || isFamily() ? '' : '<button id="future" class="big ghost">🔮 繼續看「未來」（47歲以後・想像版）</button>'}
+    ${over ? '' : '<button id="future" class="big ghost">🔮 繼續看「未來」（47歲以後・想像版）</button>'}
     <button id="diary" class="big ghost">📖 翻翻人生日記</button>
     <button id="again" class="big ghost">🔁 再活一次</button>
   </main>`;
@@ -232,7 +188,7 @@ function renderEnd(){
   $('#again').onclick = () => { if (confirm('重新投胎？目前的人生會被覆蓋。')) { clearSave(); S = null; draft = null; drawDraft(); renderCreate(); } };
 }
 function shareTextBody(E){
-  return `【1980重來一次】我是${S.name}，${S.phase === 'over' ? '走完了一生' : (isFamily() ? '活到70歲' : '活到46歲')}，得到稱號「${E.main.t}」！\n${lifeSummaryText()}\n關鍵回憶：\n${E.mems.slice(0,3).map(m => `・${m.y}年 ${m.t}`).join('\n')}\n#1980重來一次 ${isFamily() ? '#1980剛成家' : '#1980年出生'}${location.protocol.startsWith('http') ? '\n' + location.href.split('#')[0] : ''}`;
+  return `【1980重來一次】我是${S.name}，${S.phase === 'over' ? '走完了一生' : '活到46歲'}，得到稱號「${E.main.t}」！\n${lifeSummaryText()}\n關鍵回憶：\n${E.mems.slice(0,3).map(m => `・${m.y}年 ${m.t}`).join('\n')}\n#1980重來一次 #1980年出生${location.protocol.startsWith('http') ? '\n' + location.href.split('#')[0] : ''}`;
 }
 async function shareText(E){
   const t = shareTextBody(E);
@@ -256,7 +212,7 @@ function drawCard(E){
   x.fillStyle = '#f4ecd8'; x.fillRect(0,0,1080,1500);
   x.fillStyle = '#c0392b'; x.fillRect(0,0,1080,150);
   x.fillStyle = '#fff'; x.font = `bold 52px ${F}`; x.fillText('1980重來一次', 60, 95);
-  x.font = `32px ${F}`; x.fillText(S.phase === 'over' ? '人生謝幕' : (isFamily() ? '七十歲的成績單・民國115年' : '人生期中考成績單・民國115年'), 600, 95);
+  x.font = `32px ${F}`; x.fillText(S.phase === 'over' ? '人生謝幕' : '人生期中考成績單・民國115年', 600, 95);
   x.fillStyle = '#2c3e50'; x.font = `bold 72px ${F}`; x.fillText(S.name, 60, 260);
   x.font = `36px ${F}`; x.fillStyle = '#555'; x.fillText(S.phase === 'over' ? `享壽 ${S.age-1} 歲・1980年出生` : '46 歲・1980年出生', 60, 320);
   x.fillStyle = '#1f4e79'; x.fillRect(60, 360, 960, 150);
@@ -292,10 +248,4 @@ function render(scroll){
   if (!S.cur) startYear(); else renderGame(scroll);
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  indexEvents(); applyFont();
-  if (window.Voice && Voice.init) Voice.init();
-  if (typeof Track !== 'undefined') Track.open();
-  if (window.Slices && Slices.boot()) return;
-  renderTitle();
-});
+window.addEventListener('DOMContentLoaded', () => { indexEvents(); applyFont(); renderTitle(); });

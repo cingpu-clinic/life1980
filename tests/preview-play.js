@@ -5,7 +5,7 @@ const fs = require('fs');
 const ROOT = path.resolve(__dirname, '..');
 const SHOT = path.join(ROOT, 'screenshots-v2');
 const PORT = 8766;
-const BASE = `http://127.0.0.1:${PORT}/preview/`;
+const BASE = `http://127.0.0.1:${PORT}/`;
 
 function collect(page, bag){
   page.on('pageerror', e => bag.push('pageerror: ' + e.message));
@@ -184,6 +184,13 @@ async function shot(page, name){
   if (inv.includes('年次') || inv.includes('小宇')) errs.push('bad copy on invite');
   await shot(p1, '03-invite.png');
   await p1.click('#inv-skip');
+
+
+  await p1.goto(`http://127.0.0.1:${PORT}/preview/family/?slice=eq1999`, { waitUntil:'networkidle', timeout:30000 });
+  await p1.waitForSelector('#r-p, #s-form, #r-c', { timeout:20000 });
+  const redir = p1.url();
+  if (!/\/family\//.test(redir) || /\/preview\/family/.test(redir)) errs.push('preview family slice did not redirect: '+redir);
+  if (await p1.locator('#r-p').count()) await p1.click('#s-back').catch(()=>{});
 
   await p1.goto(BASE + 'born/', { waitUntil:'networkidle' });
   await p1.waitForSelector('#new, main');

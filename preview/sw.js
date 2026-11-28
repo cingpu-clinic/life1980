@@ -1,31 +1,11 @@
-/* 1980重來一次 預覽版 Service Worker（範圍僅 /preview/） */
-const CACHE = 'life1980-preview-v7';
-const ASSETS = [
-  './', './index.html', './manifest.json',
-  './css/style.css', './css/landing.css',
-  './js/config.js', './js/goat.js', './js/track.js', './js/voice.js',
-  './js/data.js', './js/game.js', './js/events-core.js', './js/events-history.js',
-  './js/events-life.js', './js/events-family.js', './js/ui.js', './js/slices.js', './js/landing.js',
-  './img/hibiscus.svg', './img/tile-house.svg', './img/tile-album.svg',
-  './img/event-1987.svg', './img/event-1990.svg', './img/event-1998.svg', './img/event-1999.svg',
-  './img/event-2003.svg', './img/event-2008.svg', './img/event-2009.svg', './img/event-2020.svg',
-  './born/', './born/index.html', './family/', './family/index.html',
-  '../icons/icon-192.png', '../icons/icon-512.png', '../icons/icon-maskable-512.png',
-  '../icons/apple-touch-icon.png', '../icons/favicon-32.png', '../og-image.png'
-];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
-});
+/* Old preview worker: drop stale caches and unregister so the official root SW can take over. */
+self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(req).then(res => {
-      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-      return res;
-    }).catch(() => caches.match(req, {ignoreSearch: true}).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
-  );
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => /preview/i.test(k) || /^life1980-preview-/.test(k)).map(k => caches.delete(k)));
+    await self.registration.unregister();
+    const clients = await self.clients.matchAll({ type: 'window' });
+    clients.forEach(c => { try { c.navigate(c.url); } catch(err){} });
+  })());
 });

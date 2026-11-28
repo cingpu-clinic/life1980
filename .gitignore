@@ -1,0 +1,11 @@
+# 測試產物與依賴，不進公開倉庫
+tests/node_modules/
+tests/package-lock.json
+tests/card-test.png
+screenshots-v1/
+*.zip
+*.log
+gh-login*.log
+.env
+.env.*
+.DS_Store

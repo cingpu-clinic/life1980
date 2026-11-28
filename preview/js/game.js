@@ -377,7 +377,8 @@ function newGame(){
   const replaying = !!(rec && rec.started);
   if (typeof markABStarted === 'function') rec = markABStarted();
   if (typeof Track !== 'undefined'){ if (replaying) Track.replay(); else Track.start(); }
-  if (typeof gcEvent === 'function') gcEvent('event/start','start');
+  if (typeof gcCountStart === 'function') gcCountStart();
+  else if (typeof gcEvent === 'function') gcEvent('event/start','start');
   startYear();
 }
 

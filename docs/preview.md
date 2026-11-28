@@ -60,8 +60,9 @@
 
 正式版與預覽版都接 [GoatCounter](https://life1980.goatcounter.com)，不放 cookie、不收個資。關閉自動頁面瀏覽，只送自訂事件：
 
-- `event/start`：按下開始、展開新的一生
-- `event/finish`：走到 46 歲結局
+- `event/start`：預覽首頁按下「1980剛成家」或「1980剛出生」，或在時間切片裡選了其中一條路線。同一分頁稍後再按「開始新的人生」不會再送（用 sessionStorage 記住）。若直接打開遊戲頁、沒經過首頁按鈕，則仍在「開始新的人生」時計算。正式站沒有首頁雙按鈕，仍在「開始新的人生」時計算。
+- `event/route-family`、`event/route-born`：預覽用來區分按了哪一條路線（不影響首頁人數）。
+- `event/finish`：走到結局（剛出生約 46 歲，剛成家 70 歲）
 - 預覽版另送 `event/slice-{id}`：完成一則時間切片作答
 
 `?debug=1`、localhost、`file://` 不會送出。若官方 count.js 未能及時載入，會改送 GoatCounter 的計數像素（`/count?p=event/start&e=true`），避免開始一局卻沒算到。

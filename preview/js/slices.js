@@ -303,11 +303,13 @@ function renderRolePick(id){
   </main>`;
   bindVoice([sl.title, sl.scene, sl.warn||'']);
   $('#s-back').onclick = openedFromChip() ? backFromChip : (window.PREVIEW_ROUTE === 'family' ? renderParentHub : renderSliceMenu);
-  $('#r-c').onclick = () => startSliceAnswer(sl, 'c', null, false);
-  $('#r-p').onclick = () => startSliceAnswer(sl, 'p', null, false);
+  $('#r-c').onclick = () => { if (typeof gcCountStart === 'function') gcCountStart('born'); startSliceAnswer(sl, 'c', null, false); };
+  $('#r-p').onclick = () => { if (typeof gcCountStart === 'function') gcCountStart('family'); startSliceAnswer(sl, 'p', null, false); };
 }
 
 function startSliceAnswer(sl, role, incoming, fromGame){
+  if (incoming && typeof gcCountStart === 'function') gcCountStart(role === 'p' ? 'family' : 'born');
+
   sliceCtx = { mode:'answer', sl, role, incoming, fromGame, returnTo: fromGame ? () => { if (typeof render === 'function') render(true); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else if (window.PREVIEW_HOME) location.href=window.PREVIEW_HOME; else renderTitle(); } : (openedFromChip() ? backFromChip : (window.PREVIEW_ROUTE === 'family' ? renderParentHub : renderSliceMenu)) };
   const qs = sliceQ(sl, role);
   const ch = sliceChoices(sl, role);
@@ -357,10 +359,7 @@ function startSliceAnswer(sl, role, incoming, fromGame){
 function finishSliceAnswer(sl, ans, incoming, fromGame){
   markSliceDone(sl.id);
   if (typeof Track !== 'undefined') Track.levelComplete(sl.id, ans.r);
-  if (typeof gcEvent === 'function'){
-    gcEvent('event/start', 'start');
-    gcEvent('event/slice-'+sl.id, 'slice '+sl.id);
-  }
+  if (typeof gcEvent === 'function') gcEvent('event/slice-'+sl.id, 'slice '+sl.id);
   const first = incoming && incoming.a ? incoming.a : null;
   if (first && first.r !== ans.r){
     const payload = { v:1, id: sl.id, a: first, b: ans };

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <ellipse cx="100" cy="188" rx="46" ry="8" fill="#cbb99a" opacity=".45"/>
+  <!-- leaves -->
+  <path d="M42 128c18-8 38-4 48 14-20 8-40 6-48-14z" fill="#5f8a4a" stroke="#3d5c30" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M158 132c-16-10-36-8-50 10 22 6 42 2 50-10z" fill="#6b9854" stroke="#3d5c30" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M88 148c-2 16 8 32 24 36 2-18-6-34-24-36z" fill="#4e7a3c" stroke="#3d5c30" stroke-width="2"/>
+  <!-- petals -->
+  <path d="M100 86c-8-36 18-62 42-54 10 34-8 58-42 54z" fill="#e56b7a" stroke="#b03d4c" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M108 92c22-28 58-24 64 6-28 22-54 18-64-6z" fill="#ef7d86" stroke="#b03d4c" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M104 102c28-4 52 22 40 50-30 4-54-16-40-50z" fill="#e45d70" stroke="#b03d4c" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M94 104c-4 28-32 46-56 28 8-32 32-50 56-28z" fill="#ee6f7c" stroke="#b03d4c" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M90 92c-28-16-28-52-2-64 18 28 16 52 2 64z" fill="#f08a90" stroke="#b03d4c" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- throat -->
+  <circle cx="100" cy="96" r="16" fill="#f3c24b" stroke="#d29a1c" stroke-width="1.8"/>
+  <circle cx="100" cy="96" r="7" fill="#7a2a22"/>
+  <!-- stamens -->
+  <path d="M100 96c8-22 4-38-6-48" stroke="#f0d36a" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M100 96c16-18 22-32 18-46" stroke="#f0d36a" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M100 96c-4-24 8-40 20-44" stroke="#f0d36a" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="94" cy="46" r="5" fill="#f4d35e" stroke="#c48a16" stroke-width="1.2"/>
+  <circle cx="118" cy="50" r="5" fill="#f4d35e" stroke="#c48a16" stroke-width="1.2"/>
+  <circle cx="120" cy="62" r="4.2" fill="#f6e08a" stroke="#c48a16" stroke-width="1.2"/>
+</svg>

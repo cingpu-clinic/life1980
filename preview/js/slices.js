@@ -159,7 +159,7 @@ function sliceById(id){ return SLICES.find(s => s.id === id); }
 function sliceChoices(sl, role){ return role === 'p' ? sl.pChoices : sl.cChoices; }
 function sliceQ(sl, role){ return role === 'p' ? sl.pQ : sl.cQ; }
 function otherRole(role){ return role === 'p' ? 'c' : 'p'; }
-function roleName(role){ return role === 'p' ? '爸媽視角' : '孩子視角'; }
+function roleName(role){ return role === 'p' ? '1980剛成家' : '1980剛出生'; }
 
 function b64enc(str){
   return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -236,7 +236,7 @@ function renderInvite(where, after){
   </main>`;
   $('#app').innerHTML = html;
   bindVoice(['想把這一題傳給家人，看他會怎麼選嗎？加入我們的 LINE，以後有新的時間切片，就能在聊天裡收到提醒。']);
-  const go = () => { if (after) after(); else if (sliceCtx.returnTo) sliceCtx.returnTo(); else renderTitle(); };
+  const go = () => { if (after) after(); else if (sliceCtx.returnTo) sliceCtx.returnTo(); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else if (window.PREVIEW_HOME) location.href=window.PREVIEW_HOME; else renderTitle(); };
   $('#inv-line').onclick = ev => {
     ev.preventDefault();
     if (typeof Track !== 'undefined') Track.inviteClick(where);
@@ -276,16 +276,16 @@ function renderSliceMenu(){
     <span class="sc-y">${s.year}</span>
     <span class="sc-t">${esc(s.title)}</span>
     ${s.tag ? `<span class="sc-tag">${esc(s.tag)}</span>` : ''}
-    <small>爸媽 ${s.pAge} 歲・孩子 ${s.cAge} 歲</small>
+    <small>剛成家 ${s.pAge} 歲・剛出生 ${s.cAge} 歲</small>
   </button>`).join('');
   $('#app').innerHTML = `<main class="slice">
     <button class="link" id="s-back">← 回首頁</button>
     <h2>時間切片</h2>
-    <p class="lead">選一年，再選你要用爸媽或孩子的視角回答。答完可以把這一題傳給家人，等兩邊都選了，再並排揭曉。</p>
+    <p class="lead">選一年，再選你要用「1980剛出生」還是「1980剛成家」來回答。答完可以把這一題傳給家人，等兩邊都選了，再並排揭曉。</p>
     ${vbar()}
     <div class="slice-list">${cards}</div>
   </main>`;
-  bindVoice(['時間切片。選一年，再選你要用爸媽或孩子的視角回答。答完可以把這一題傳給家人，等兩邊都選了，再並排揭曉。']);
+  bindVoice(['時間切片。選一年，再選你要用「1980剛出生」還是「1980剛成家」來回答。答完可以把這一題傳給家人，等兩邊都選了，再並排揭曉。']);
   $('#s-back').onclick = renderTitle;
   document.querySelectorAll('.slice-card').forEach(b => b.onclick = () => renderRolePick(b.dataset.id));
 }
@@ -299,9 +299,9 @@ function renderRolePick(id){
     <p>${esc(sl.scene)}</p>
     ${sl.warn ? `<aside class="s-warn">${esc(sl.warn)}</aside>` : ''}
     ${vbar()}
-    <p class="lead">你要用哪個視角來答？</p>
-    <button class="big" id="r-c">我是孩子（${sl.cAge} 歲）</button>
-    <button class="big ghost" id="r-p">我是爸媽（${sl.pAge} 歲）</button>
+    <p class="lead">你要用哪一條路線來答？</p>
+    <button class="big" id="r-c">1980剛出生<small>孩子，這年 ${sl.cAge} 歲</small></button>
+    <button class="big ghost" id="r-p">1980剛成家<small>爸媽，這年 ${sl.pAge} 歲</small></button>
   </main>`;
   bindVoice([sl.title, sl.scene, sl.warn||'']);
   $('#s-back').onclick = renderSliceMenu;
@@ -310,7 +310,7 @@ function renderRolePick(id){
 }
 
 function startSliceAnswer(sl, role, incoming, fromGame){
-  sliceCtx = { mode:'answer', sl, role, incoming, fromGame, returnTo: fromGame ? () => { if (typeof render === 'function') render(true); else renderTitle(); } : renderSliceMenu };
+  sliceCtx = { mode:'answer', sl, role, incoming, fromGame, returnTo: fromGame ? () => { if (typeof render === 'function') render(true); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else if (window.PREVIEW_HOME) location.href=window.PREVIEW_HOME; else renderTitle(); } : (window.PREVIEW_ROUTE === 'family' ? renderParentHub : renderSliceMenu) };
   const qs = sliceQ(sl, role);
   const ch = sliceChoices(sl, role);
   const opts = ch.map(c => `<label class="s-opt"><input type="radio" name="ch" value="${c.id}"><span><b>${esc(c.t)}</b></span></label>`).join('');
@@ -334,7 +334,8 @@ function startSliceAnswer(sl, role, incoming, fromGame){
   bindVoice([sl.title, sl.scene, qs, sl.warn||'']);
   $('#s-back').onclick = () => {
     if (fromGame) { if (typeof render === 'function') render(true); }
-    else if (incoming) renderTitle();
+    else if (incoming) { location.href = (window.PREVIEW_HOME || '../'); }
+    else if (window.PREVIEW_ROUTE === 'family') renderParentHub();
     else renderRolePick(sl.id);
   };
   const reasonsBox = $('#s-reasons');
@@ -407,7 +408,7 @@ function showShare(sl, payload, fromGame){
     catch(e){ prompt('請複製這個連結：', url); }
   };
   const cont = () => {
-    const after = () => { if (fromGame && typeof render === 'function') render(true); else renderSliceMenu(); };
+    const after = () => { if (fromGame && typeof render === 'function') render(true); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else renderSliceMenu(); };
     if (sl.id === 'night') maybeInvite('night', after); else after();
   };
   $('#sh-next').onclick = cont;
@@ -442,7 +443,7 @@ function showReveal(sl, payload, iAmSecond, fromGame){
   </main>`;
   bindVoice([sl.title, sl.scene, '你們各自怎麼選', sl.warn||'']);
   const later = () => {
-    const after = () => { if (fromGame && typeof render === 'function') render(true); else renderTitle(); };
+    const after = () => { if (fromGame && typeof render === 'function') render(true); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else if (window.PREVIEW_HOME) location.href=window.PREVIEW_HOME; else renderTitle(); };
     if (sl.id === 'night') maybeInvite('night', after); else after();
   };
   const nb = $('#rv-nb');
@@ -477,9 +478,35 @@ function SlicesBoot(){
   return false;
 }
 
+
+function renderParentHub(){
+  sliceCtx = { mode:'parent-hub', returnTo: renderTitle };
+  const cards = SLICES.map(s => `<button class="slice-card ${s.featured?'feat':''}" data-id="${s.id}">
+    <span class="sc-y">${s.year}</span>
+    <span class="sc-t">${esc(s.title)}</span>
+    ${s.tag ? `<span class="sc-tag">${esc(s.tag)}</span>` : ''}
+    <small>這年你 ${s.pAge} 歲</small>
+  </button>`).join('');
+  $('#app').innerHTML = `<main class="slice parent-hub">
+    <a class="back-home" href="${window.PREVIEW_HOME || '../'}">← 回首頁</a>
+    <p class="s-kicker">從 24 歲開始</p>
+    <h2>1980剛成家</h2>
+    <p>1980 年，你大約二十四歲，剛成家，孩子也在這一年出生。下面這些時間切片，請用爸媽的視角來選，選完可以傳給家人，看「1980剛出生」會怎麼答。</p>
+    <aside class="s-note">完整的「剛成家」人生路線還在準備中。現在先從這些當年的選擇開始。</aside>
+    ${vbar()}
+    <div class="slice-list">${cards}</div>
+  </main>`;
+  bindVoice(['1980剛成家。1980 年，你大約二十四歲，剛成家，孩子也在這一年出生。下面這些時間切片，請用爸媽的視角來選。完整的剛成家人生路線還在準備中。']);
+  document.querySelectorAll('.slice-card').forEach(b => b.onclick = () => {
+    const sl = sliceById(b.dataset.id);
+    if (sl) startSliceAnswer(sl, 'p', null, false);
+  });
+}
+
 window.Slices = {
   list: SLICES,
   menu: renderSliceMenu,
+  parentHub: renderParentHub,
   boot: SlicesBoot,
   itemForYear: sliceItemForYear,
   openFromGame(id){

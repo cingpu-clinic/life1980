@@ -177,3 +177,27 @@ h1,h2,h3,h4{line-height:1.35}
 .spk{border:none;background:transparent;font-size:1rem;padding:0 .2rem;vertical-align:middle}
 .spk.talk{color:var(--red)}
 body.no-speech .voicebar,body.no-speech .spk{display:none}
+
+.big small{display:block;font-weight:500;font-size:.82rem;opacity:.85;margin-top:.15rem}
+
+/* ---- 首頁兩條路線入口 ---- */
+#app:has(.route-grid){max-width:880px}
+.route-grid{display:grid;grid-template-columns:1fr;gap:.85rem;margin:1rem 0 1.1rem;text-align:left}
+@media (min-width:600px){
+  .route-grid{grid-template-columns:1fr 1fr;gap:1rem}
+}
+.route-card{display:flex;flex-direction:column;align-items:flex-start;width:100%;min-height:9.5rem;padding:1.15rem 1.2rem 1.25rem;border:3px solid var(--ink);border-radius:18px;background:var(--paper2);box-shadow:5px 5px 0 rgba(0,0,0,.14);text-align:left;color:var(--ink)}
+.route-card:active{transform:translateY(2px);box-shadow:2px 2px 0 rgba(0,0,0,.14)}
+.route-card.route-born{background:#fff8f4;border-color:var(--red)}
+.route-card.route-home{background:#f3f6fb;border-color:var(--navy)}
+.route-kicker{font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--muted);margin-bottom:.25rem}
+.route-born .route-kicker{color:var(--red)}
+.route-home .route-kicker{color:var(--navy)}
+.route-card strong{display:block;font-size:1.45rem;line-height:1.3;margin:.1rem 0 .45rem;letter-spacing:.02em}
+.route-sub{color:var(--muted);font-size:.95rem;line-height:1.55}
+.s-note{background:#eef3ff;border:2px dashed var(--navy);border-radius:12px;padding:.7rem .85rem;color:var(--navy);font-size:.92rem;margin:.7rem 0 1rem}
+
+.back-home{display:inline-block;margin:.8rem 1rem 0;color:#4f6b4c;font-weight:700;text-decoration:none;font-size:1rem}
+.back-home:hover{text-decoration:underline}
+.route-enter{padding:1.2rem 1.15rem 2rem;text-align:center}
+.route-enter h1{font-size:2rem;color:var(--navy);margin:.4rem 0 .6rem}

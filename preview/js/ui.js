@@ -133,29 +133,18 @@ function modal(html){
 /* ---------- 首頁與角色建立 ---------- */
 function renderTitle(){
   const saved = load();
-  $('#app').innerHTML = `<main class="title">
-    <div class="tv"><div class="tv-screen"><p class="tv-small">民國六十九年・西元一九八〇</p><h1>1980<br>重來一次</h1><p class="tv-sub">人生模擬</p></div><div class="tv-knobs"><i></i><i></i></div></div>
-    <p class="preview-badge">預覽版・時間切片與家人分享</p>
-    <p class="lead">從 BB.Call、聯考到 22K……<br>你的人生，重來一次會一樣嗎？</p>
-    <p class="playcount" id="playcount" hidden></p>
+  const home = window.PREVIEW_HOME || '../';
+  $('#app').innerHTML = `<main class="title route-enter">
+    <a class="back-home" href="${home}">← 回首頁</a>
+    <h1>1980剛出生</h1>
+    <p class="lead">從 0 歲開始，把這四十六年再走一次。</p>
     ${saved ? `<button id="cont" class="big">繼續上次的人生（${esc(saved.name)}・${saved.phase === 'play' ? saved.age + '歲' : '已完結'}）</button>` : ''}
     <button id="new" class="big ${saved ? 'ghost' : ''}">開始新的人生</button>
-    <button id="slices" class="big ghost">時間切片</button>
-    <button id="font" class="link">🔠 字體大小</button>
-    <p class="fine"><a href="../">回正式版遊戲</a></p>
-    <p class="fine">本遊戲為虛構人生模擬，時代事件取材自真實歷史，以日常生活角度呈現。進度自動儲存在本機瀏覽器。</p>
   </main>`;
   if (saved) $('#cont').onclick = () => { S = saved; render(true); };
-  $('#new').onclick = () => { if (saved && !confirm('開始新人生會覆蓋舊存檔，確定嗎？')) return; draft = null; drawDraft(); renderCreate(); };
-  const slb = $('#slices'); if (slb) slb.onclick = () => window.Slices && Slices.menu();
-  $('#font').onclick = cycleFont;
-  if (typeof gcShowStartCount === 'function') gcShowStartCount($('#playcount'));
-  if (window.Voice && Voice.bar){
-    const lead = document.querySelector('.lead');
-    if (lead) lead.insertAdjacentHTML('afterend', Voice.bar());
-    Voice.bind(document.getElementById('app'), ['1980重來一次','從 BB.Call、聯考到 22K，你的人生，重來一次會一樣嗎？']);
-  }
+  $('#new').onclick = () => { if (saved && !confirm('開始新的「1980剛出生」會覆蓋舊存檔，確定嗎？')) return; draft = null; drawDraft(); renderCreate(); };
 }
+
 function renderCreate(){
   const d = draft, bp = BIRTHPLACES[d.bp], fam = FAMILIES[d.fam];
   const bpOpts = Object.entries(BIRTHPLACES).map(([k,v]) => `<option value="${k}" ${k === d.bp ? 'selected' : ''}>${v.name}</option>`).join('');
@@ -301,6 +290,7 @@ window.addEventListener('DOMContentLoaded', () => {
   indexEvents(); applyFont();
   if (window.Voice && Voice.init) Voice.init();
   if (typeof Track !== 'undefined') Track.open();
+  if (window.PREVIEW_ROUTE === 'family') return;
   if (window.Slices && Slices.boot()) return;
   renderTitle();
 });

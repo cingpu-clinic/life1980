@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="none">
+  <!-- courtyard -->
+  <rect x="22" y="118" width="156" height="18" fill="#c9b896"/>
+  <!-- left wing -->
+  <rect x="18" y="70" width="44" height="56" fill="#b5523c" stroke="#3a1e16" stroke-width="2.6"/>
+  <path d="M14 72l26-22 26 22" fill="#6b3a28" stroke="#3a1e16" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- right wing -->
+  <rect x="138" y="70" width="44" height="56" fill="#b5523c" stroke="#3a1e16" stroke-width="2.6"/>
+  <path d="M134 72l26-22 26 22" fill="#6b3a28" stroke="#3a1e16" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- main hall -->
+  <rect x="62" y="54" width="76" height="72" fill="#c45b42" stroke="#3a1e16" stroke-width="2.8"/>
+  <path d="M54 58l46-32 46 32" fill="#5c2e20" stroke="#3a1e16" stroke-width="2.8" stroke-linejoin="round"/>
+  <rect x="90" y="86" width="20" height="40" fill="#f3e2c4" stroke="#3a1e16" stroke-width="2.4"/>
+  <rect x="70" y="78" width="16" height="16" fill="#f3e2c4" stroke="#3a1e16" stroke-width="2"/>
+  <rect x="114" y="78" width="16" height="16" fill="#f3e2c4" stroke="#3a1e16" stroke-width="2"/>
+  <!-- brick lines -->
+  <path d="M66 86h68M66 100h24M114 100h24" stroke="#8d3a2c" stroke-width="1.2" opacity=".7"/>
+</svg>

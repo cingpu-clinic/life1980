@@ -13,6 +13,11 @@ function collect(page, bag){
   page.on('response', r => { if (r.status() >= 400 && !/goatcounter|zgo\.at/.test(r.url())) bag.push('HTTP '+r.status()+' '+r.url()); });
 }
 
+async function shot(page, name){
+  await page.evaluate(() => window.scrollTo(0,0));
+  await page.screenshot({ path: path.join(SHOT, name), fullPage: true });
+}
+
 (async () => {
   fs.mkdirSync(SHOT, { recursive: true });
   const srv = spawn('python3', ['-m','http.server', String(PORT), '--bind','127.0.0.1'], { cwd: ROOT, stdio:'ignore' });
@@ -22,45 +27,76 @@ function collect(page, bag){
   const ctx1 = await browser.newContext({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true });
   const p1 = await ctx1.newPage(); collect(p1, errs);
   await p1.goto(BASE, { waitUntil:'networkidle', timeout:30000 });
-  const titleInfo = await p1.evaluate(() => ({
-    title: document.title,
-    h1: (document.querySelector('h1')||{}).innerText,
-    nianci: document.documentElement.innerText.includes('年次'),
-    hasSlices: !!document.getElementById('slices')
-  }));
-  if (titleInfo.nianci) errs.push('年次 on title');
-  if (!titleInfo.hasSlices) errs.push('missing 時間切片 button');
-  await p1.screenshot({ path: path.join(SHOT, '00-preview-title.png') });
+  const land = await p1.evaluate(() => {
+    const t = document.documentElement.innerText;
+    return {
+      title: document.title,
+      nianci: t.includes('年次'),
+      wo: t.includes('我剛'),
+      xiaoyu: t.includes('小宇'),
+      family: t.includes('1980剛成家') && t.includes('從 24 歲開始'),
+      born: t.includes('1980剛出生') && t.includes('從 0 歲開始'),
+      counter: t.includes('已經有') || t.includes('快來當第一批回到 1980'),
+      lineSoon: t.includes('即將推出'),
+      bubble: t.includes('你想回到 1980 年的哪一邊？'),
+      header: t.includes('1980重來一次')
+    };
+  });
+  if (land.nianci) errs.push('年次 on landing');
+  if (land.wo) errs.push('我剛 still on landing');
+  if (land.xiaoyu) errs.push('小宇 on landing');
+  if (!land.family) errs.push('missing 1980剛成家 tile');
+  if (!land.born) errs.push('missing 1980剛出生 tile');
+  if (!land.counter) errs.push('missing counter copy');
+  if (!land.bubble) errs.push('missing bubble');
+  if (!land.header) errs.push('missing header');
+  if (land.title !== '1980重來一次') errs.push('landing title: '+land.title);
+  await shot(p1, '00-preview-title.png');
+  await shot(p1, '00-landing-mobile.png');
 
-  await p1.click('#slices');
-  await p1.waitForSelector('.slice-card');
-  await p1.locator('.slice-card').first().click(); // 那一晚
-  await p1.click('#r-c'); // 孩子視角
+  const desk = await browser.newContext({ viewport:{width:1280,height:800} });
+  const pd = await desk.newPage(); collect(pd, errs);
+  await pd.goto(BASE, { waitUntil:'networkidle', timeout:30000 });
+  await shot(pd, '00-landing-desktop.png');
+
+  await p1.click('a.tile-home');
+  await p1.waitForSelector('.slice-card, main');
+  const famText = await p1.locator('body').innerText();
+  if (!/1980剛成家/.test(famText)) errs.push('family page missing title');
+  if (/小宇|我剛/.test(famText)) errs.push('bad name on family');
+  if (!/即將推出|還在準備中/.test(famText)) errs.push('family missing coming-soon note');
+  await shot(p1, '04-family-mobile.png');
+  await pd.goto(BASE + 'family/', { waitUntil:'networkidle' });
+  await pd.waitForSelector('.slice-card, main');
+  await shot(pd, '04-family-desktop.png');
+
+  await p1.locator('.slice-card').first().click();
   await p1.waitForSelector('#s-form');
-  await p1.screenshot({ path: path.join(SHOT, '01-slice-question.png') });
+  const kicker = await p1.locator('.s-kicker').innerText();
+  if (!/1980剛成家/.test(kicker)) errs.push('first role not parent: '+kicker);
+  await shot(p1, '01-slice-question.png');
   await p1.locator('input[name=ch]').first().check();
   await p1.waitForTimeout(200);
   const rs = p1.locator('input[name=rs]');
   if (await rs.count()) await rs.first().check();
-  await p1.fill('#s-nick', '小宇');
+  // 稱呼選填，不填發明的名字
   await p1.click('#s-go');
   await p1.waitForSelector('#sh-url');
   const shareUrl = (await p1.locator('#sh-url').innerText()).trim();
   if (!shareUrl.includes('s=') && !shareUrl.includes('#s')) errs.push('share url missing payload: '+shareUrl);
-  // localhost must not call goat
+
   const goatCalls = [];
   p1.on('request', r => { if (/goatcounter|zgo\.at/.test(r.url())) goatCalls.push(r.url()); });
 
-  // second person
   const ctx2 = await browser.newContext({ viewport:{width:390,height:844}, isMobile:true, hasTouch:true });
   const p2 = await ctx2.newPage(); collect(p2, errs);
   await p2.goto(shareUrl, { waitUntil:'networkidle', timeout:30000 });
   await p2.waitForSelector('#s-form');
   const role = await p2.locator('.s-kicker').innerText();
-  if (!/爸媽/.test(role)) errs.push('second role not parent: '+role);
-  // should not already show first person's choice
+  if (!/1980剛出生/.test(role)) errs.push('second role not child route: '+role);
   const body2 = await p2.locator('main').innerText();
   if (body2.includes('你們各自怎麼選')) errs.push('reveal shown before second answer');
+  if (body2.includes('小宇') || body2.includes('我剛')) errs.push('bad name on second form');
   await p2.locator('input[name=ch]').last().check();
   await p2.waitForTimeout(200);
   if (await p2.locator('input[name=rs]').count()) await p2.locator('input[name=rs]').first().check();
@@ -69,16 +105,13 @@ function collect(page, bag){
   await p2.waitForSelector('.s-reveal');
   const reveal = await p2.locator('main').innerText();
   if (!reveal.includes('你們各自怎麼選')) errs.push('no reveal');
-  if (reveal.includes('年次')) errs.push('年次 on reveal');
-  await p2.evaluate(() => window.scrollTo(0,0)); await p2.screenshot({ path: path.join(SHOT, '02-slice-reveal.png'), fullPage: true });
+  if (reveal.includes('年次') || reveal.includes('小宇') || reveal.includes('我剛')) errs.push('bad copy on reveal');
+  await shot(p2, '02-slice-reveal.png');
 
-  // return link should also reveal in a third context
-  const back = await p2.evaluate(() => document.querySelector('#sh-url, .fine') ? null : (document.querySelector('a[href*="s="], a[href*="lineit"]') && true));
   const revealUrl = await p2.evaluate(() => {
     const a = document.querySelector('a[href*="lineit/share"]');
     if (!a) return '';
-    const u = new URL(a.href).searchParams.get('url');
-    return u || '';
+    return new URL(a.href).searchParams.get('url') || '';
   });
   if (!revealUrl) errs.push('missing return reveal url');
   else {
@@ -89,13 +122,12 @@ function collect(page, bag){
     if (!t.includes('你們各自怎麼選')) errs.push('return link did not reveal');
   }
 
-  // Invite: force group A, complete 那一晚 again
   await p1.goto(BASE, { waitUntil:'networkidle' });
   await p1.evaluate(() => localStorage.setItem('life1980_preview_ab_v1', JSON.stringify({group:'A', id:'testA', assignedAt:Date.now(), started:true})));
-  await p1.goto(BASE, { waitUntil:'networkidle' });
-  await p1.click('#slices');
+  await p1.goto(BASE + 'family/', { waitUntil:'networkidle' });
+  await p1.waitForSelector('.slice-card');
   await p1.locator('.slice-card').first().click();
-  await p1.click('#r-c');
+  await p1.waitForSelector('#s-form');
   await p1.locator('input[name=ch]').nth(1).check();
   await p1.click('#s-go');
   await p1.waitForSelector('#sh-next');
@@ -103,11 +135,23 @@ function collect(page, bag){
   await p1.waitForSelector('#inv-skip, #inv-line');
   const inv = await p1.locator('main').innerText();
   if (!inv.includes('想把這一題傳給家人')) errs.push('invite not shown for group A');
-  if (inv.includes('年次')) errs.push('年次 on invite');
-  await p1.screenshot({ path: path.join(SHOT, '03-invite.png') });
+  if (inv.includes('年次') || inv.includes('小宇')) errs.push('bad copy on invite');
+  await shot(p1, '03-invite.png');
   await p1.click('#inv-skip');
 
-  console.log(JSON.stringify({ titleInfo, shareOk: /s=/.test(shareUrl), role, revealHasBoth: reveal.includes('爸媽') && reveal.includes('孩子'), goatCallsOnLocalhost: goatCalls.length, errors: errs }, null, 2));
+  await p1.goto(BASE + 'born/', { waitUntil:'networkidle' });
+  await p1.waitForSelector('#new, main');
+  const bornText = await p1.locator('body').innerText();
+  if (!/1980剛出生/.test(bornText)) errs.push('born page missing title');
+  if (/小宇|我剛/.test(bornText)) errs.push('bad name on born');
+  if (!/回首頁/.test(bornText)) errs.push('born missing back link');
+  await shot(p1, '06-born-mobile.png');
+  await pd.goto(BASE + 'born/', { waitUntil:'networkidle' });
+  await pd.waitForSelector('#new, main');
+  await shot(pd, '06-born-desktop.png');
+
+  const bodyScan = land.xiaoyu || land.wo;
+  console.log(JSON.stringify({ land, shareOk: /s=/.test(shareUrl), role, revealHasBoth: reveal.includes('1980剛成家') && reveal.includes('1980剛出生'), goatCallsOnLocalhost: goatCalls.length, errors: errs }, null, 2));
   await browser.close();
   srv.kill();
   process.exit(errs.length ? 1 : 0);

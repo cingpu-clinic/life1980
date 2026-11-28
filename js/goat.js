@@ -21,14 +21,30 @@ function gcEvent(path, title){
   let n = 0;
   const t = setInterval(() => { if (send() || ++n > 50) clearInterval(t); }, 100);
 }
-function gcShowStartCount(el){
+function gcShowStartCount(el, opts){
   if (!el) return;
-  el.hidden = true;
-  const url = GC_SITE + '/counter/' + encodeURIComponent('event/start') + '.json';
-  fetch(url, { mode: 'cors' }).then(r => r.json()).then(d => {
-    const n = parseInt(String(d && d.count != null ? d.count : '0').replace(/[^\d]/g, ''), 10);
-    if (!n) return;
-    el.textContent = '已有 ' + n.toLocaleString('zh-TW') + ' 人開始重來一次';
+  opts = opts || {};
+  const land = !!opts.land;
+  const fallbackText = land ? '快來當第一批回到 1980 年的人' : '快來當第一批重來一次的人';
+  const fallback = () => {
+    el.className = 'playcount playcount-wait';
     el.hidden = false;
-  }).catch(() => {});
+    el.innerHTML = '<span class="pc-fallback">' + fallbackText + '</span>';
+  };
+  const show = (n) => {
+    el.className = 'playcount playcount-on';
+    el.hidden = false;
+    const num = n.toLocaleString('zh-TW');
+    if (land){
+      el.innerHTML = '<span class="pc-kicker">已經有</span><span class="pc-num">' + num + '</span><span class="pc-label">人回到 1980 年</span>';
+    } else {
+      el.innerHTML = '<span class="pc-kicker">已經有</span><span class="pc-num">' + num + '</span><span class="pc-label">人開始重來一次</span>';
+    }
+  };
+  fallback();
+  const url = GC_SITE + '/counter/' + encodeURIComponent('event/start') + '.json';
+  fetch(url, { mode: 'cors' }).then(function(r){ return r.json(); }).then(function(d){
+    const n = parseInt(String(d && d.count != null ? d.count : '0').replace(/[^\d]/g, ''), 10);
+    if (!n) fallback(); else show(n);
+  }).catch(fallback);
 }

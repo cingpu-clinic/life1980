@@ -1,11 +1,15 @@
 /* 1980重來一次 預覽版 Service Worker（範圍僅 /preview/） */
-const CACHE = 'life1980-preview-v1';
+const CACHE = 'life1980-preview-v2';
 const ASSETS = [
-  './', './index.html', './manifest.json', './css/style.css',
+  './', './index.html', './manifest.json',
+  './css/style.css', './css/landing.css',
   './js/config.js', './js/goat.js', './js/track.js', './js/voice.js',
-  './js/data.js', './js/game.js', './js/events-core.js', './js/events-history.js', './js/events-life.js', './js/ui.js', './js/slices.js',
-  '../icons/icon-192.png', '../icons/icon-512.png', '../icons/icon-maskable-512.png', '../icons/apple-touch-icon.png', '../icons/favicon-32.png',
-  '../og-image.png'
+  './js/data.js', './js/game.js', './js/events-core.js', './js/events-history.js',
+  './js/events-life.js', './js/ui.js', './js/slices.js', './js/landing.js',
+  './img/hibiscus.svg', './img/tile-extra.svg', './img/tile-house.svg', './img/tile-album.svg',
+  './born/', './born/index.html', './family/', './family/index.html',
+  '../icons/icon-192.png', '../icons/icon-512.png', '../icons/icon-maskable-512.png',
+  '../icons/apple-touch-icon.png', '../icons/favicon-32.png', '../og-image.png'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

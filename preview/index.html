@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#6f8f6a">
+<meta name="theme-color" content="#e4e6dc">
 <meta name="description" content="你想回到 1980 年的哪一邊？1980剛成家、1980剛出生。">
 <title>1980重來一次</title>
 <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
@@ -21,7 +21,7 @@
   <div class="col">
     <header class="head">1980重來一次</header>
     <section class="hero">
-      <img class="hibiscus" src="img/hibiscus.svg" alt="">
+      <span class="avatar"><img class="hibiscus" src="img/hibiscus.svg" alt=""></span>
       <p class="bubble">你想回到 1980 年的哪一邊？</p>
     </section>
     <div class="mid">
@@ -29,63 +29,85 @@
         <span class="pc-fallback">快來當第一批回到 1980 年的人</span>
       </div>
     </div>
-    <nav class="tiles" aria-label="入口">
-      <a class="tile tile-nb" id="tile-line" href="#" hidden>
-        <img src="img/tile-extra.svg" alt="">
-        <span class="t-title">1980<br>重來一次</span>
-        <span class="t-sub">之後再開放</span>
-        <span class="t-soon">即將推出</span>
-      </a>
-      <a class="tile tile-home" href="family/">
+    <nav class="routes" aria-label="入口">
+      <a class="pill pill-home" href="family/">
         <img src="img/tile-house.svg" alt="">
-        <span class="t-title">1980剛成家</span>
-        <span class="t-sub">從 24 歲開始</span>
+        <span>1980 剛成家｜從 24 歲開始 →</span>
       </a>
-      <a class="tile tile-born" href="born/">
+      <a class="pill pill-born" href="born/">
         <img src="img/tile-album.svg" alt="">
-        <span class="t-title">1980剛出生</span>
-        <span class="t-sub">從 0 歲開始</span>
+        <span>1980 剛出生｜從 0 歲開始 →</span>
       </a>
     </nav>
-
-    <section class="years" aria-label="重大事件">
-      <p class="years-kicker">那些年，你還記得嗎？</p>
-      <div class="year-strip">
-        <a class="ychip" href="family/?slice=lift1987">
-          <span class="y-year">1987</span>
-          <span class="y-title">解嚴</span>
-          <span class="y-hook">七月解除戒嚴，十一月開始可以赴大陸探親。</span>
-        </a>
-        <a class="ychip" href="family/?slice=stock1990">
-          <span class="y-year">1990</span>
-          <span class="y-title">萬點崩盤</span>
-          <span class="y-hook">台股二月走到 12,682 點，到了十月只剩 2,485 點。</span>
-        </a>
-        <a class="ychip" href="family/?slice=exam1998">
-          <span class="y-year">1998</span>
-          <span class="y-title">大學聯考</span>
-          <span class="y-hook">1980 年出生這代，多數在這年夏天走進考場。</span>
-        </a>
-        <a class="ychip" href="family/?slice=eq1999">
-          <span class="y-year">1999</span>
-          <span class="y-title">九二一</span>
-          <span class="y-hook">九月二十一日，台灣發生大地震。</span>
-        </a>
-        <a class="ychip" href="family/?slice=sars2003">
-          <span class="y-year">2003</span>
-          <span class="y-title">SARS</span>
-          <span class="y-hook">那年春天疫情升溫，四月，和平醫院封院。</span>
-        </a>
-        <a class="ychip" href="family/?slice=twok2009">
-          <span class="y-year">2009</span>
-          <span class="y-title">22K</span>
-          <span class="y-hook">大專畢業實習方案補助兩萬兩千元，起薪被叫作二十二Ｋ。</span>
-        </a>
-        <a class="ychip" href="family/?slice=covid2020">
-          <span class="y-year">2020</span>
-          <span class="y-title">疫情</span>
-          <span class="y-hook">那年二月起口罩實名制，過年回不回家成了家家的題。</span>
-        </a>
+    <section class="years" aria-label="那些年，你怎麼選？">
+      <p class="years-kicker">那些年，你怎麼選？</p>
+      <div class="timeline-wrap">
+        <div class="timeline">
+          <a class="postcard" href="family/?slice=lift1987">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">1987 解嚴</span>
+              <span class="pc-hook">街上突然不一樣了</span>
+              <img src="img/event-1987.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=stock1990">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">1990 萬點崩盤</span>
+              <span class="pc-hook">一萬點之後，家裡還好嗎？</span>
+              <img src="img/event-1990.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=exam1998">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">1998 大學聯考</span>
+              <span class="pc-hook">志願卡，你會怎麼填？</span>
+              <img src="img/event-1998.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=eq1999">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">1999 九二一</span>
+              <span class="pc-hook">那一晚你醒著嗎？</span>
+              <img src="img/event-1999.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=sars2003">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">2003 SARS</span>
+              <span class="pc-hook">口罩後的年少</span>
+              <img src="img/event-2003.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=cash2007">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">2008 金融海嘯</span>
+              <span class="pc-hook">手上那筆錢，要不要動？</span>
+              <img src="img/event-2008.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=twok2009">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">2009 22K</span>
+              <span class="pc-hook">第一份薪水，只有這麼多？</span>
+              <img src="img/event-2009.svg" alt="">
+            </span>
+          </a>
+          <a class="postcard" href="family/?slice=covid2020">
+            <span class="pin" aria-hidden="true"></span>
+            <span class="card">
+              <span class="pc-head">2020 疫情</span>
+              <span class="pc-hook">過年，回不回家？</span>
+              <img src="img/event-2020.svg" alt="">
+            </span>
+          </a>
+        </div>
       </div>
     </section>
   </div>

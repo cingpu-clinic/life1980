@@ -11,3 +11,6 @@ gh-login*.log
 .env
 .env.*
 .DS_Store
+
+# Local-only notes, not for the public repo or GitHub Pages
+docs/private/

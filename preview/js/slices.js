@@ -228,22 +228,20 @@ function renderInvite(where, after){
   const html = `<main class="slice">
     <p class="s-kicker">和家人一起</p>
     <h2>想把這一題傳給家人，看他會怎麼選嗎？</h2>
-    <p class="lead">加入我們的 LINE，以後有新的時間切片，就能在聊天裡收到「家人在等你回答」的提醒。現在先略過也沒關係，進度都在。</p>
+    <p class="lead">把這一題傳給家人，等兩邊都選了，再並排看看彼此怎麼選。現在先略過也沒關係，進度都在。</p>
     ${vbar()}
-    <a class="big" id="inv-line" href="${PREVIEW_CFG.LINE_OA}" target="_blank" rel="noopener">加入 LINE，和家人一起玩</a>
-    <p class="todo-note">（加好友連結尚未設定，之後會換成正式的官方帳號。）</p>
+    <button class="big" id="inv-line">和家人一起玩</button>
     <button class="big ghost" id="inv-skip">先繼續玩</button>
   </main>`;
   $('#app').innerHTML = html;
-  bindVoice(['想把這一題傳給家人，看他會怎麼選嗎？加入我們的 LINE，以後有新的時間切片，就能在聊天裡收到提醒。']);
+  bindVoice(['想把這一題傳給家人，看他會怎麼選嗎？把這一題傳給家人，等兩邊都選了，再並排看看彼此怎麼選。']);
   const go = () => { if (after) after(); else if (sliceCtx.returnTo) sliceCtx.returnTo(); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else if (window.PREVIEW_HOME) location.href=window.PREVIEW_HOME; else renderTitle(); };
   $('#inv-line').onclick = ev => {
     ev.preventDefault();
     if (typeof Track !== 'undefined') Track.inviteClick(where);
-    if (/TODO/i.test(PREVIEW_CFG.LINE_OA)){
-      alert('LINE 官方帳號的加好友連結還是占位，等正式網址來了再換上。你可以先繼續玩。');
-    } else {
-      window.open(PREVIEW_CFG.LINE_OA, '_blank', 'noopener');
+    const oa = (typeof PREVIEW_CFG !== 'undefined' && PREVIEW_CFG.EXTRA_ENABLED) ? (PREVIEW_CFG.LINE_OA || '') : '';
+    if (oa && !/TODO/i.test(oa)){
+      window.open(oa, '_blank', 'noopener');
     }
     go();
   };
@@ -439,23 +437,12 @@ function showReveal(sl, payload, iAmSecond, fromGame){
       <article>${block(payload.a && payload.a.r==='c' ? payload.a : payload.b && payload.b.r==='c' ? payload.b : payload.b)}</article>
     </div>
     ${back}
-    <button class="big" id="rv-nb">先繼續玩</button>
     <button class="big ghost" id="rv-later">這次先到這裡</button>
   </main>`;
   bindVoice([sl.title, sl.scene, '你們各自怎麼選', sl.warn||'']);
   const later = () => {
     const after = () => { if (fromGame && typeof render === 'function') render(true); else if (openedFromChip()) backFromChip(); else if (window.PREVIEW_ROUTE === 'family') renderParentHub(); else if (window.PREVIEW_HOME) location.href=window.PREVIEW_HOME; else renderTitle(); };
     if (sl.id === 'night') maybeInvite('night', after); else after();
-  };
-  const nb = $('#rv-nb');
-  if (nb) nb.onclick = () => {
-    if (typeof Track !== 'undefined') Track.companionOpen();
-    if (typeof gcEvent === 'function') gcEvent('event/companion','companion');
-    if (/TODO/i.test(PREVIEW_CFG.EXTRA_URL)){
-      alert('1980重來一次的網址還是占位，等正式頁面來了再接上。');
-    } else {
-      window.open(PREVIEW_CFG.EXTRA_URL, '_blank', 'noopener');
-    }
   };
   $('#rv-later').onclick = later;
   const cp = $('#rv-copy');

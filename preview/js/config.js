@@ -1,12 +1,11 @@
 /* 1980重來一次・預覽版 — 站台設定（占位請標 TODO，等正式連結再換） */
 'use strict';
 const PREVIEW_CFG = {
-  // TODO：請改成正式的 LINE 官方帳號「加入好友」網址（例如 https://line.me/R/ti/p/@xxxx）
-  LINE_OA: 'https://line.me/R/ti/p/@TODO_LINE_OA',
-  // 首頁左側「1980重來一次／加入 LINE」色塊。先關掉，概念保留；改 true 即可重新顯示。
+  // Optional official account URL. Unused while EXTRA_ENABLED is false.
+  LINE_OA: '',
+  // Optional companion feature. Keep false in public builds.
   EXTRA_ENABLED: false,
-  // TODO：請改成正式的「1980重來一次」網址
-  EXTRA_URL: 'https://example.com/TODO-extra',
+  EXTRA_URL: '',
   AB_KEY: 'life1980_preview_ab_v1',
   SLICE_KEY: 'life1980_preview_slices_v1'
 };

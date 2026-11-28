@@ -3,6 +3,8 @@ tests/node_modules/
 tests/package-lock.json
 tests/card-test.png
 screenshots-v1/
+screenshots-v2/
+
 *.zip
 *.log
 gh-login*.log

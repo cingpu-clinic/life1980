@@ -104,6 +104,7 @@ function renderTitle(){
   $('#app').innerHTML = `<main class="title">
     <div class="tv"><div class="tv-screen"><p class="tv-small">民國六十九年・西元一九八〇</p><h1>1980<br>重來一次</h1><p class="tv-sub">人生模擬</p></div><div class="tv-knobs"><i></i><i></i></div></div>
     <p class="lead">從 BB.Call、聯考到 22K……<br>你的人生，重來一次會一樣嗎？</p>
+    <p class="playcount" id="playcount" hidden></p>
     ${saved ? `<button id="cont" class="big">繼續上次的人生（${esc(saved.name)}・${saved.phase === 'play' ? saved.age + '歲' : '已完結'}）</button>` : ''}
     <button id="new" class="big ${saved ? 'ghost' : ''}">開始新的人生</button>
     <button id="font" class="link">🔠 字體大小</button>
@@ -112,6 +113,7 @@ function renderTitle(){
   if (saved) $('#cont').onclick = () => { S = saved; render(true); };
   $('#new').onclick = () => { if (saved && !confirm('開始新人生會覆蓋舊存檔，確定嗎？')) return; draft = null; drawDraft(); renderCreate(); };
   $('#font').onclick = cycleFont;
+  if (typeof gcShowStartCount === 'function') gcShowStartCount(document.getElementById('playcount'));
 }
 function renderCreate(){
   const d = draft, bp = BIRTHPLACES[d.bp], fam = FAMILIES[d.fam];

@@ -287,7 +287,12 @@ function endYear(){
   S.nw.push([S.year, netWorth()]);
   S.cur.summary = lines;
   S.year++; S.age++;
-  if (!S.future && S.age > END_AGE){ S.phase = 'end'; S.cur = null; save(); render(); window.scrollTo(0,0); return; }
+  if (!S.future && S.age > END_AGE){
+    S.phase = 'end'; S.cur = null;
+    if (!S.flags) S.flags = {};
+    if (!S.flags.countedFinish){ S.flags.countedFinish = 1; if (typeof gcEvent === 'function') gcEvent('event/finish','finish'); }
+    save(); render(); window.scrollTo(0,0); return;
+  }
   if (S.future && (S.age > S.maxAge || S.st.health <= 0)){ S.phase = 'over'; S.cur = null; save(); render(); window.scrollTo(0,0); return; }
   S.lastSummary = {y:S.year-1, lines};
   startYear();
@@ -316,6 +321,7 @@ function newGame(){
   };
   applyFx(bp.fx); applyFx(fam.fx);
   S.money = [0, 20000, 60000, 150000][S.wealth]; // 爸媽幫你存的「紅包錢」
+  if (typeof gcEvent === 'function') gcEvent('event/start','start');
   startYear();
 }
 

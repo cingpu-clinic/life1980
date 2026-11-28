@@ -1,8 +1,8 @@
 /* 1980重來一次 — Service Worker：離線快取（改版時請更新 CACHE 版本號） */
-const CACHE = 'life1980-v1.3';
+const CACHE = 'life1980-v1.4';
 const ASSETS = [
   './', './index.html', './manifest.json', './css/style.css',
-  './js/data.js', './js/game.js', './js/events-core.js', './js/events-history.js', './js/events-life.js', './js/ui.js',
+  './js/data.js', './js/game.js', './js/events-core.js', './js/events-history.js', './js/events-life.js', './js/ui.js', './js/goat.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
   './og-image.png'
 ];

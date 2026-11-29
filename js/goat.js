@@ -161,7 +161,7 @@ function gcShowStartCount(el, opts){
     if (!hint) fallback();
   });
 }
-/* 首頁兩個入口、廟口籤入口或明信片每按一次加 1。同一分頁先樂觀顯示 +1，回來時至少看到自己剛按的數字。 */
+/* 首頁兩個遊戲入口、廟口籤入口、廟口講古入口或明信片每按一次加 1。同一分頁先樂觀顯示 +1，回來時至少看到自己剛按的數字。 */
 function gcBumpPlayCount(){
   const el = document.getElementById('playcount');
   const base = playCountShown || playCountReadExpect() || playCountReadSeen();

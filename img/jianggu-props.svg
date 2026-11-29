@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 126" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C9894A"/>
+      <stop offset="50%" stop-color="#8B5A2B"/>
+      <stop offset="100%" stop-color="#6A3F1A"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF6DE"/>
+      <stop offset="100%" stop-color="#F0D7A0"/>
+    </linearGradient>
+  </defs>
+  <!-- folding fan, slightly open, behind the gavel -->
+  <g transform="translate(8,18) rotate(-8)">
+    <path d="M48 88 L8 28 A86 86 0 0 1 88 28 Z" fill="url(#paper)" stroke="#8B5A2B" stroke-width="2"/>
+    <path d="M48 88 L18 32M48 88 L30 24M48 88 L42 20M48 88 L54 20M48 88 L66 24M48 88 L78 32" stroke="#C4A36A" stroke-width="1.4"/>
+    <path d="M48 88 L8 28M48 88 L88 28" stroke="#7A4A28" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="48" cy="88" r="5.5" fill="#6A3F1A" stroke="#4A2812" stroke-width="1.2"/>
+  </g>
+  <!-- gavel standing on a block -->
+  <g transform="translate(54,46)">
+    <rect x="14" y="62" width="36" height="10" rx="2" fill="url(#wood)" stroke="#4A2812" stroke-width="1.4"/>
+    <rect x="18" y="58" width="28" height="5" rx="1.2" fill="#D7A05A"/>
+    <!-- handle -->
+    <rect x="26" y="10" width="10" height="52" rx="3" fill="url(#wood)" stroke="#4A2812" stroke-width="1.4"/>
+    <!-- head -->
+    <rect x="8" y="0" width="46" height="20" rx="4" fill="url(#wood)" stroke="#4A2812" stroke-width="1.5"/>
+    <rect x="12" y="4" width="38" height="6" rx="1" fill="#E2B572" opacity=".7"/>
+  </g>
+</svg>

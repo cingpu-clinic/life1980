@@ -17,11 +17,13 @@
     return '';
   }
   document.addEventListener('click', function(ev){
-    const a = ev.target && ev.target.closest && ev.target.closest('a.pill-home, a.pill-born, a.pill-fortune, a.postcard');
+    const a = ev.target && ev.target.closest && ev.target.closest('a.pill-home, a.pill-born, a.pill-fortune, a.pill-jianggu, a.postcard');
     if (!a) return;
     const isPostcard = a.classList.contains('postcard');
     const isFortune = a.classList.contains('pill-fortune');
-    const route = isFortune ? '' : (routeOf(a) || (a.classList.contains('pill-home') ? 'family' : (a.classList.contains('pill-born') ? 'born' : 'family')));
+    const isJianggu = a.classList.contains('pill-jianggu');
+    const route = (isFortune || isJianggu) ? '' : (routeOf(a) || (a.classList.contains('pill-home') ? 'family' : (a.classList.contains('pill-born') ? 'born' : 'family')));
+    if (isJianggu && typeof gcEvent === 'function') gcEvent('event/jianggu-play', 'jianggu play');
     if (typeof gcBumpPlayCount === 'function') gcBumpPlayCount();
     if (typeof gcPlainClick !== 'function') return;
     const modified = !gcPlainClick(ev) || (a.target && a.target !== '' && a.target !== '_self');

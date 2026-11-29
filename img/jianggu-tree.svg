@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 126" fill="none" aria-hidden="true">
+  <defs>
+    <radialGradient id="sun" cx="52%" cy="90%" r="55%">
+      <stop offset="0%" stop-color="#FFE9A0"/>
+      <stop offset="45%" stop-color="#F6C45A" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#F6C45A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A8D05A"/>
+      <stop offset="45%" stop-color="#5F9A32"/>
+      <stop offset="100%" stop-color="#3A6C22"/>
+    </linearGradient>
+    <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6B3E1F"/>
+      <stop offset="50%" stop-color="#8A5A32"/>
+      <stop offset="100%" stop-color="#5A3218"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="70" cy="116" rx="58" ry="22" fill="url(#sun)"/>
+  <path d="M62 120c-2-28-6-50 8-74 3 18 16 40 18 74" fill="url(#trunk)"/>
+  <path d="M70 118c-1-24-2-46 6-68" stroke="#4A2812" stroke-width="2" stroke-linecap="round"/>
+  <path d="M66 86c-10 2-18 10-20 22M78 88c8 4 14 12 16 24M72 70c-8 8-10 20-9 32" stroke="#6B3E1F" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <!-- hanging aerial roots -->
+  <path d="M48 58v36M58 50v42M86 52v40M96 60v30M40 64v22" stroke="#7A4A28" stroke-width="1.7" stroke-linecap="round" opacity=".85"/>
+  <!-- canopy -->
+  <ellipse cx="70" cy="40" rx="54" ry="32" fill="url(#leaf)"/>
+  <ellipse cx="38" cy="50" rx="28" ry="20" fill="#6FA33A"/>
+  <ellipse cx="102" cy="52" rx="26" ry="18" fill="#4E862B"/>
+  <ellipse cx="70" cy="26" rx="34" ry="18" fill="#B6DC6A"/>
+  <ellipse cx="50" cy="34" rx="22" ry="14" fill="#8FBE4A"/>
+  <ellipse cx="92" cy="36" rx="20" ry="13" fill="#7FB044"/>
+  <ellipse cx="70" cy="48" rx="30" ry="16" fill="#3F7224" opacity=".35"/>
+</svg>

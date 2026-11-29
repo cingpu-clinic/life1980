@@ -91,7 +91,7 @@ const BASE = LIVE ? 'https://cingpu-clinic.github.io/life1980/' : `http://127.0.
 
   // 6. 結局畫面上的連結（兩條路線）
   for (const route of ['born','family']){
-    await pm.goto(BASE + route + '/', { waitUntil:'networkidle' });
+    await pm.goto(BASE + route + '/' + (LIVE ? '?debug=1' : ''), { waitUntil:'networkidle' });
     await pm.evaluate(() => localStorage.clear()); await pm.reload({ waitUntil:'networkidle' });
     pm.on('dialog', d => d.accept());
     await pm.click('#new'); await pm.click('#go');

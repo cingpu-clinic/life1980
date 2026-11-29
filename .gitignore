@@ -14,3 +14,4 @@ gh-login*.log
 
 # Local-only notes, not for the public repo or GitHub Pages
 docs/private/
+__pycache__/

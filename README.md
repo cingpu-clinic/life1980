@@ -24,8 +24,15 @@
 ## PWA 與分享預覽
 
 - `manifest.json`、`sw.js`、`icons/`（192 / 512 / maskable 512 / apple-touch 180 / favicon 32）：可「加到主畫面」，在 http/https 上第一次開啟後可離線遊玩。
-- Service Worker 只在 http/https 註冊；直接雙擊 `index.html`（file://）照樣能玩，只是沒有離線快取。目前快取版本為 `life1980-v2.8`。改版時請把版本號往上加，舊快取會在啟動時清掉。
+- Service Worker 只在 http/https 註冊；直接雙擊 `index.html`（file://）照樣能玩，只是沒有離線快取。目前快取版本為 `life1980-v2.9`。改版時請把版本號往上加，舊快取會在啟動時清掉。
 - `og-image.png`（1200×630）：LINE / Facebook / X 分享預覽圖。`index.html` 已填入絕對網址：
   - `og:url` = https://cingpu-clinic.github.io/life1980/
   - `og:image` / `twitter:image` = https://cingpu-clinic.github.io/life1980/og-image.png
 - 已分享過的連結，LINE 會快取預覽；可用 https://poker.line.naver.jp/ 清除快取，Facebook 用 Sharing Debugger 重新抓取。
+
+## 搜尋（SEO）
+
+- 各頁已填入標題、說明、canonical、Open Graph / Twitter 卡片，以及 JSON-LD（首頁為 WebSite 與 VideoGame）。
+- 網站地圖：https://cingpu-clinic.github.io/life1980/sitemap.xml
+- 舊版 `/v1/` 與 `/preview/` 已設 `noindex`，不會出現在網站地圖裡。
+- GitHub 專案站的 `robots.txt` 無法放在 `github.io` 網域根目錄（Google 只會讀 `https://cingpu-clinic.github.io/robots.txt`，那是整個帳號站的根，不是本專案），因此本專案不放 `robots.txt`。請在 Google Search Console 以網址前綴 `https://cingpu-clinic.github.io/life1980/` 驗證後，提交上面的網站地圖。

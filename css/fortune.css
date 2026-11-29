@@ -79,3 +79,5 @@ main{flex:1;padding:0 1.15rem 2rem}
   body{background:var(--outer)}
   .col{box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 50px rgba(80,60,30,.18);margin:24px 0;min-height:calc(100dvh - 48px)}
 }
+
+h1.head{margin:0}

@@ -52,3 +52,5 @@ h2{margin:.15rem 0 1rem;font-size:1.55rem;line-height:1.35;font-weight:900;
   body{background:var(--outer)}
   .col{box-shadow:0 0 0 1px rgba(0,0,0,.06),0 18px 50px rgba(80,60,30,.18);margin:24px 0;min-height:calc(100dvh - 48px)}
 }
+
+h1.head{margin:0}

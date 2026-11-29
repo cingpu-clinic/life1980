@@ -1,5 +1,5 @@
 /* 1980重來一次 — Service Worker（改版時請更新 CACHE 版本號） */
-const CACHE = 'life1980-v2.2';
+const CACHE = 'life1980-v2.3';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './css/style.css', './css/landing.css', './css/fortune.css',

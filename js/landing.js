@@ -17,10 +17,11 @@
     return '';
   }
   document.addEventListener('click', function(ev){
-    const a = ev.target && ev.target.closest && ev.target.closest('a.pill-home, a.pill-born, a.postcard');
+    const a = ev.target && ev.target.closest && ev.target.closest('a.pill-home, a.pill-born, a.pill-fortune, a.postcard');
     if (!a) return;
     const isPostcard = a.classList.contains('postcard');
-    const route = routeOf(a) || (a.classList.contains('pill-home') ? 'family' : (a.classList.contains('pill-born') ? 'born' : 'family'));
+    const isFortune = a.classList.contains('pill-fortune');
+    const route = isFortune ? '' : (routeOf(a) || (a.classList.contains('pill-home') ? 'family' : (a.classList.contains('pill-born') ? 'born' : 'family')));
     if (typeof gcBumpPlayCount === 'function') gcBumpPlayCount();
     if (typeof gcPlainClick !== 'function') return;
     const modified = !gcPlainClick(ev) || (a.target && a.target !== '' && a.target !== '_self');

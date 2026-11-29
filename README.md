@@ -8,7 +8,7 @@
 - **1980剛出生**（從 0 歲開始）：https://cingpu-clinic.github.io/life1980/born/
 - **1980 廟口籤**（媽祖六十甲子籤，文鳥叼籤的小遊戲）：https://cingpu-clinic.github.io/life1980/fortune/
 
-首頁計數器顯示「已經有 N 人次回到 1980 年」，每按一次「1980剛成家」、「1980剛出生」或下方年代明信片就加 1，按的人通常會立刻看到數字跳動。這個總次數由 [Abacus](https://jasoncameron.dev/abacus/) 記錄，不經本站後端。分析事件仍送 [GoatCounter](https://life1980.goatcounter.com)，不放 cookie、不收集個人資料；GoatCounter 後台看到的是訪客數，與首頁總次數不同。
+首頁計數器顯示「已經有 N 人次回到 1980 年」，每按一次「1980剛成家」、「1980剛出生」、「抽一支 1980 廟口籤」或下方年代明信片就加 1，按的人通常會立刻看到數字跳動。這個總次數由 [Abacus](https://jasoncameron.dev/abacus/) 記錄，不經本站後端。分析事件仍送 [GoatCounter](https://life1980.goatcounter.com)，不放 cookie、不收集個人資料；GoatCounter 後台看到的是訪客數，與首頁總次數不同。
 
 用瀏覽器開啟上面的網址，或直接打開本資料夾的 `index.html`。手機可用瀏覽器的「加到主畫面」。時間切片、計數、廟口籤與兩條路線的說明見 `docs/preview.md`，籤詩來源核對見 `research/fortune-sources.md`。
 
@@ -23,7 +23,7 @@
 ## PWA 與分享預覽
 
 - `manifest.json`、`sw.js`、`icons/`（192 / 512 / maskable 512 / apple-touch 180 / favicon 32）：可「加到主畫面」，在 http/https 上第一次開啟後可離線遊玩。
-- Service Worker 只在 http/https 註冊；直接雙擊 `index.html`（file://）照樣能玩，只是沒有離線快取。目前快取版本為 `life1980-v2.3`。改版時請把版本號往上加，舊快取會在啟動時清掉。
+- Service Worker 只在 http/https 註冊；直接雙擊 `index.html`（file://）照樣能玩，只是沒有離線快取。目前快取版本為 `life1980-v2.4`。改版時請把版本號往上加，舊快取會在啟動時清掉。
 - `og-image.png`（1200×630）：LINE / Facebook / X 分享預覽圖。`index.html` 已填入絕對網址：
   - `og:url` = https://cingpu-clinic.github.io/life1980/
   - `og:image` / `twitter:image` = https://cingpu-clinic.github.io/life1980/og-image.png

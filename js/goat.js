@@ -161,7 +161,7 @@ function gcShowStartCount(el, opts){
     if (!hint) fallback();
   });
 }
-/* 首頁兩個入口或明信片每按一次加 1。同一分頁先樂觀顯示 +1，回來時至少看到自己剛按的數字。 */
+/* 首頁兩個入口、廟口籤入口或明信片每按一次加 1。同一分頁先樂觀顯示 +1，回來時至少看到自己剛按的數字。 */
 function gcBumpPlayCount(){
   const el = document.getElementById('playcount');
   const base = playCountShown || playCountReadExpect() || playCountReadSeen();
@@ -180,7 +180,7 @@ function gcBumpPlayCount(){
     if (el) gcPaintPlayCount(el, Math.max(n, playCountReadExpect()), playCountLand);
   }).catch(function(){});
 }
-/* 廟口籤：每抽一次送 GoatCounter event/fortune-draw，並在另一個 Abacus 計數鍵加 1。不影響首頁「人次」。 */
+/* 廟口籤：每抽一次送 GoatCounter event/fortune-draw，並在另一個 Abacus 計數鍵加 1。這與首頁「人次」分開；人次只在首頁按籤入口時加（見 landing.js），結局頁「抽一支籤」或帶 #n= 打開都不會加人次。 */
 function gcFortuneDraw(){
   if (!gcShouldCount()) return;
   gcEvent('event/fortune-draw', 'fortune draw');

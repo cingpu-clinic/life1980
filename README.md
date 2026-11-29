@@ -24,7 +24,7 @@
 ## PWA 與分享預覽
 
 - `manifest.json`、`sw.js`、`icons/`（192 / 512 / maskable 512 / apple-touch 180 / favicon 32）：可「加到主畫面」，在 http/https 上第一次開啟後可離線遊玩。
-- Service Worker 只在 http/https 註冊；直接雙擊 `index.html`（file://）照樣能玩，只是沒有離線快取。目前快取版本為 `life1980-v2.7`。改版時請把版本號往上加，舊快取會在啟動時清掉。
+- Service Worker 只在 http/https 註冊；直接雙擊 `index.html`（file://）照樣能玩，只是沒有離線快取。目前快取版本為 `life1980-v2.8`。改版時請把版本號往上加，舊快取會在啟動時清掉。
 - `og-image.png`（1200×630）：LINE / Facebook / X 分享預覽圖。`index.html` 已填入絕對網址：
   - `og:url` = https://cingpu-clinic.github.io/life1980/
   - `og:image` / `twitter:image` = https://cingpu-clinic.github.io/life1980/og-image.png

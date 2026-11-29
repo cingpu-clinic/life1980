@@ -201,3 +201,8 @@ body.no-speech .voicebar,body.no-speech .spk{display:none}
 .back-home:hover{text-decoration:underline}
 .route-enter{padding:1.2rem 1.15rem 2rem;text-align:center}
 .route-enter h1{font-size:2rem;color:var(--navy);margin:.4rem 0 .6rem}
+
+/* 結局畫面底部的小連結：抽一支籤 */
+.fortune-end{margin:1.1rem 0 .4rem;text-align:center}
+.fortune-end a{display:inline-block;padding:.35rem 1rem;border:2px solid #a8281f;border-radius:999px;color:#7d1912;background:#fdf1cf;font-weight:800;font-size:.95rem;text-decoration:none}
+.fortune-end small{display:block;margin-top:.3rem;color:var(--muted);font-size:.78rem}

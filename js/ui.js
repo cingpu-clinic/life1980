@@ -224,10 +224,11 @@ function renderEnd(){
     ${over || isFamily() ? '' : '<button id="future" class="big ghost">🔮 繼續看「未來」（47歲以後・想像版）</button>'}
     <button id="diary" class="big ghost">📖 翻翻人生日記</button>
     <button id="again" class="big ghost">🔁 再活一次</button>
+    <p class="fortune-end"><a href="${(window.PREVIEW_HOME || '../') + 'fortune/'}">抽一支籤</a><small>媽祖六十甲子籤・好玩的文化小遊戲</small></p>
   </main>`;
   $('#png').onclick = () => downloadCard(E);
   $('#share').onclick = () => shareText(E);
-  if (!over) $('#future').onclick = startFuture;
+  if ($('#future')) $('#future').onclick = startFuture;
   $('#diary').onclick = showDiary;
   $('#again').onclick = () => { if (confirm('重新投胎？目前的人生會被覆蓋。')) { clearSave(); S = null; draft = null; drawDraft(); renderCreate(); } };
 }

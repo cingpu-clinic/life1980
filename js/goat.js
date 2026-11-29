@@ -4,6 +4,7 @@ const GC_SITE = 'https://life1980.goatcounter.com';
 const PLAY_HIT_API = 'https://abacus.jasoncameron.dev';
 const PLAY_HIT_NS = 'cingpu-clinic.github.io';
 const PLAY_HIT_KEY = 'life1980-start-presses';
+const FORTUNE_HIT_KEY = 'life1980-fortune-draws';
 const PLAY_SEEN_KEY = 'life1980_start_presses_seen';
 const PLAY_EXPECT_KEY = 'life1980_start_presses_expect';
 let playCountShown = 0;
@@ -178,4 +179,13 @@ function gcBumpPlayCount(){
     playCountWriteExpect(Math.max(n, playCountReadExpect()));
     if (el) gcPaintPlayCount(el, Math.max(n, playCountReadExpect()), playCountLand);
   }).catch(function(){});
+}
+/* 廟口籤：每抽一次送 GoatCounter event/fortune-draw，並在另一個 Abacus 計數鍵加 1。不影響首頁「人次」。 */
+function gcFortuneDraw(){
+  if (!gcShouldCount()) return;
+  gcEvent('event/fortune-draw', 'fortune draw');
+  try {
+    fetch(PLAY_HIT_API + '/hit/' + encodeURIComponent(PLAY_HIT_NS) + '/' + encodeURIComponent(FORTUNE_HIT_KEY),
+      { mode: 'cors', keepalive: true, cache: 'no-store', credentials: 'omit' }).catch(function(){});
+  } catch(e){}
 }

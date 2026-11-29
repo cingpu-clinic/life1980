@@ -59,6 +59,12 @@
           <img src="../img/fortune-bird.svg" alt="">
           <div><h2>白話解籤</h2><p id="jie"></p></div>
         </div>
+        <div class="listen" id="listen" aria-live="off" hidden>
+          <button type="button" class="spk" id="spkZh" hidden aria-pressed="false"><span class="spk-ic" aria-hidden="true">🔊</span><span class="spk-tx">國語念給我聽</span></button>
+          <button type="button" class="spk spk-tw" id="spkTw" hidden aria-pressed="false"><span class="spk-ic" aria-hidden="true">🔊</span><span class="spk-tx">台語念給我聽</span></button>
+          <p class="listen-status" id="listenStatus" role="status" hidden></p>
+          <p class="listen-note" id="listenNote"></p>
+        </div>
         <p class="slip-foot">好玩的文化小遊戲，不是預測，也不能代替任何專業建議。籤詩是民間流傳的傳統文字，白話解籤是我們寫給你的祝福。</p>
         <p class="slip-url">cingpu-clinic.github.io/life1980</p>
       </article>
@@ -73,6 +79,7 @@
 <script src="../js/config.js"></script>
 <script src="../js/goat.js"></script>
 <script src="../js/fortune-data.js"></script>
+<script src="../js/fortune-audio.js"></script>
 <script src="../js/fortune.js"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("../sw.js");</script>
 </body>

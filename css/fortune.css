@@ -53,6 +53,21 @@ main{flex:1;padding:0 1.15rem 2rem}
 .jie img{flex:none;width:58px;height:auto;margin-top:.15rem}
 .jie h2{margin:0 0 .15rem;font-size:.95rem;color:var(--red-d)}
 .jie p{margin:0;font-size:1.04rem;line-height:1.7}
+/* 念給我聽：大按鈕，長輩好按 */
+.listen{margin:.8rem 0 0;display:flex;flex-direction:column;gap:.55rem}
+.spk{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:3.9rem;padding:.55rem 1rem;border-radius:18px;
+  font:inherit;font-weight:900;font-size:1.22rem;letter-spacing:.04em;color:#fff;background:#4c6a2f;border:3px solid #2f4519;
+  box-shadow:0 4px 0 rgba(0,0,0,.22);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.spk[hidden]{display:none}
+.spk-tw{background:var(--red);border-color:var(--red-d)}
+.spk:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.spk-ic{font-size:1.5rem;line-height:1}
+.spk.playing{background:var(--gold);color:#2a1a0e;border-color:#8a5a1f}
+.spk.playing .spk-ic{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.2)}}
+@media (prefers-reduced-motion:reduce){.spk.playing .spk-ic{animation:none}}
+.listen-status{margin:0;text-align:center;font-size:.95rem;font-weight:700;color:var(--red-d)}
+.listen-note{margin:0;text-align:center;font-size:.78rem;line-height:1.5;color:var(--muted)}
 .slip-foot{margin:.8rem 0 0;font-size:.78rem;line-height:1.5;color:var(--muted)}
 .slip-url{margin:.35rem 0 0;font-size:.74rem;color:var(--red-d);letter-spacing:.04em}
 .actions{display:flex;flex-direction:column;gap:.55rem;margin-top:1rem}

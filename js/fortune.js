@@ -17,6 +17,7 @@
   };
   const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   let busy = false;
+  let curN = 0;
 
   function readHash(){
     const m = /[#&?]n=(\d{1,2})(?:&|$)/.exec(location.hash || '');
@@ -60,9 +61,12 @@
     document.title = '第' + cnNum(n) + '籤・' + g.label + '｜1980 廟口籤';
     window.scrollTo(0, 0);
     shareBtn().dataset.n = String(n);
+    curN = n;
+    Listen.reset(n);
   }
   function shareBtn(){ return $('shareBtn'); }
   function showIdle(){
+    Listen.stop(); curN = 0;
     $('result').hidden = true; $('idle').hidden = false;
     const st = $('stage'); st.classList.remove('shaking', 'picked');
     $('drawBtn').disabled = false; busy = false;
@@ -98,6 +102,113 @@
     }
     setTimeout(function(){ shareBtn().textContent = '分享這支籤'; }, 2400);
   }
+
+  /* ===== 念給我聽 =====
+     國語：手機內建的語音（Web Speech API，zh-TW 優先），念「第N籤、上中下籤、籤詩、白話解籤」。
+     台語：預先合成的 mp3（audio/taigi/NN.mp3），念「第N籤、上中下籤、台語白話解籤」；試用中，只有網址帶 ?tts=1 才顯示。
+     兩個按鈕同時只會有一個在播，再按一次就停。不呼叫任何外部語音服務，也不計次。 */
+  const Listen = (function(){
+    const synth = ('speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') ? window.speechSynthesis : null;
+    let mode = '';          // '', 'zh', 'tw'
+    let token = 0, audio = null, voice = null, n = 0;
+    const btnZh = () => $('spkZh'), btnTw = () => $('spkTw');
+    function flag(){
+      try {
+        const q = new URLSearchParams(location.search).get('tts');
+        if (q === '1') sessionStorage.setItem('life1980_tts', '1');
+        else if (q === '0') sessionStorage.removeItem('life1980_tts');
+        return sessionStorage.getItem('life1980_tts') === '1';
+      } catch(e){ return false; }
+    }
+    const trial = flag();
+    function pickVoice(){
+      if (!synth) return;
+      const rank = v => {
+        const id = v.lang + ' ' + v.name;
+        if (/zh[-_]TW/i.test(v.lang) || /Taiwan|台灣|臺灣|Mei-Jia|Meijia|Hanhan|Yating|Hsiao|Ting-Ting|Tingting/i.test(id)) return 3;
+        if (/^zh/i.test(v.lang) || /Chinese|中文/i.test(id)) return 2;
+        return 0;
+      };
+      let best = null, br = 0;
+      (synth.getVoices() || []).forEach(v => { const r = rank(v); if (r > br){ best = v; br = r; } });
+      voice = best;
+    }
+    if (synth){ pickVoice(); try { synth.addEventListener('voiceschanged', pickVoice); } catch(e){} }
+    function status(msg){ const s = $('listenStatus'); s.textContent = msg || ''; s.hidden = !msg; }
+    function paint(){
+      [['zh', btnZh(), '國語念給我聽'], ['tw', btnTw(), '台語念給我聽']].forEach(a => {
+        const on = mode === a[0];
+        a[1].classList.toggle('playing', on);
+        a[1].setAttribute('aria-pressed', on ? 'true' : 'false');
+        a[1].querySelector('.spk-tx').textContent = on ? '停止播放' : a[2];
+        a[1].querySelector('.spk-ic').textContent = on ? '⏹' : '🔊';
+      });
+    }
+    function stop(){
+      token++; mode = '';
+      if (synth){ try { synth.cancel(); } catch(e){} }
+      if (audio){ try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch(e){} audio = null; }
+      paint();
+    }
+    function zhParts(num){
+      const f = FORTUNE_DATA[num - 1], g = GRADE[f.g];
+      const parts = ['第' + cnNum(num) + '籤，' + g.label + '。'];
+      parts.push(f.p[0] + '，' + f.p[1] + '。');
+      parts.push(f.p[2] + '，' + f.p[3] + '。');
+      parts.push('白話解籤。');
+      (f.j.match(/[^。！？]+[。！？]?/g) || []).forEach(s => { s = s.trim(); if (s) parts.push(s); });
+      return parts;
+    }
+    function playZh(){
+      if (!synth) return;
+      const my = ++token; mode = 'zh'; paint(); status('');
+      try { synth.cancel(); } catch(e){}
+      const parts = zhParts(n);
+      let i = 0;
+      const next = () => {
+        if (my !== token) return;
+        if (i >= parts.length){ mode = ''; paint(); return; }
+        const u = new SpeechSynthesisUtterance(parts[i++]);
+        if (!voice) pickVoice();
+        if (voice){ u.voice = voice; u.lang = voice.lang || 'zh-TW'; } else u.lang = 'zh-TW';
+        u.rate = 0.85; u.pitch = 1; u.volume = 1;
+        u.onend = next; u.onerror = next;
+        try { synth.speak(u); } catch(e){ next(); }
+      };
+      next();
+    }
+    function playTw(){
+      const my = ++token; mode = 'tw'; paint(); status('');
+      const a = new Audio('../audio/taigi/' + String(n).padStart(2, '0') + '.mp3');
+      audio = a;
+      a.onended = () => { if (my === token){ mode = ''; audio = null; paint(); } };
+      a.onerror = () => { if (my === token){ mode = ''; audio = null; paint(); status('這支籤的台語還在準備中'); } };
+      const pr = a.play();
+      if (pr && pr.catch) pr.catch(() => { if (my === token){ mode = ''; audio = null; paint(); status('播放失敗，請再按一次'); } });
+    }
+    function toggle(which){
+      if (mode === which){ stop(); return; }
+      stop();
+      if (which === 'zh') playZh(); else playTw();
+    }
+    function show(num){
+      n = num;
+      const hasTw = trial && typeof TAIGI_AUDIO !== 'undefined' && TAIGI_AUDIO.indexOf(num) >= 0;
+      btnZh().hidden = !synth;
+      btnTw().hidden = !hasTw;
+      const note = [];
+      if (synth) note.push('國語由手機內建的語音朗讀。');
+      if (hasTw) note.push('台語語音：意傳科技 臺灣媠聲（試用）。');
+      $('listenNote').textContent = note.join('');
+      $('listen').hidden = btnZh().hidden && btnTw().hidden;
+    }
+    function reset(num){ stop(); status(''); show(num); }
+    btnZh().addEventListener('click', () => toggle('zh'));
+    btnTw().addEventListener('click', () => toggle('tw'));
+    window.addEventListener('pagehide', stop);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+    return { reset, stop };
+  })();
   $('drawBtn').addEventListener('click', draw);
   $('againBtn').addEventListener('click', function(){ showIdle(); draw(); });
   $('shareBtn').addEventListener('click', share);

@@ -22,9 +22,9 @@ html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);
 .head{flex:none;background:var(--header);color:var(--ink);text-align:center;font-weight:800;
   letter-spacing:.04em;font-size:1.18rem;padding:.95rem 1rem .9rem}
 .hero{flex:none;display:flex;align-items:center;gap:.75rem;padding:1.15rem 1.15rem .35rem}
-.avatar{flex:none;width:76px;height:76px;border-radius:50%;background:#f3efe6;border:2px solid #d8d3c6;
-  display:flex;align-items:center;justify-content:center;overflow:hidden}
-.hibiscus{width:68px;height:68px}
+.avatar{flex:none;width:76px;height:76px;border-radius:50%;overflow:hidden;
+  display:flex;align-items:center;justify-content:center}
+.clinic-logo{width:76px;height:76px;display:block;border-radius:50%}
 .bubble{position:relative;background:#fff;border:2px solid #2a2a28;border-radius:22px;
   padding:.7rem .95rem;font-size:1.08rem;font-weight:700;line-height:1.45;margin:0}
 .bubble:before{content:"";position:absolute;left:-10px;top:26px;border:8px solid transparent;border-right-color:#2a2a28}

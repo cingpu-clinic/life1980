@@ -1,6 +1,13 @@
-/* GoatCounter 公開計數：不算頁面瀏覽，只送自訂事件。?debug=1、localhost、file:// 不送出。不收集個資、不放 cookie。 */
+/* GoatCounter 分析事件 + 首頁總次數（Abacus）。?debug=1、localhost、file:// 不送出。不收集個資、不放 cookie。 */
 'use strict';
 const GC_SITE = 'https://life1980.goatcounter.com';
+const PLAY_HIT_API = 'https://abacus.jasoncameron.dev';
+const PLAY_HIT_NS = 'cingpu-clinic.github.io';
+const PLAY_HIT_KEY = 'life1980-start-presses';
+const PLAY_SEEN_KEY = 'life1980_start_presses_seen';
+const PLAY_EXPECT_KEY = 'life1980_start_presses_expect';
+let playCountShown = 0;
+let playCountLand = false;
 function gcShouldCount(){
   try { if (new URL(location.href).searchParams.get('debug') === '1') return false; } catch(e){}
   const h = location.hostname || '';
@@ -67,6 +74,10 @@ function gcCountStartAndGo(href, route){
   if (!href) return;
   setTimeout(function(){ location.href = href; }, 250);
 }
+function gcGoAfterCount(href){
+  if (!href) return;
+  setTimeout(function(){ location.href = href; }, 250);
+}
 function gcEvent(path, title){
   if (!gcShouldCount()) return;
   const send = () => {
@@ -83,30 +94,88 @@ function gcEvent(path, title){
     if (++n >= 100){ clearInterval(t); gcSendPixel(path, title); }
   }, 100);
 }
+function playCountUrl(action){
+  return PLAY_HIT_API + '/' + action + '/' + encodeURIComponent(PLAY_HIT_NS) + '/' + encodeURIComponent(PLAY_HIT_KEY);
+}
+function playCountReadSeen(){
+  try {
+    const n = parseInt(localStorage.getItem(PLAY_SEEN_KEY) || '0', 10);
+    return n > 0 ? n : 0;
+  } catch(e){ return 0; }
+}
+function playCountWriteSeen(n){
+  if (!(n > 0)) return;
+  try { localStorage.setItem(PLAY_SEEN_KEY, String(n)); } catch(e){}
+}
+function playCountReadExpect(){
+  try {
+    const n = parseInt(sessionStorage.getItem(PLAY_EXPECT_KEY) || '0', 10);
+    return n > 0 ? n : 0;
+  } catch(e){ return 0; }
+}
+function playCountWriteExpect(n){
+  if (!(n > 0)) return;
+  try { sessionStorage.setItem(PLAY_EXPECT_KEY, String(n)); } catch(e){}
+}
+function playCountParse(d){
+  const n = parseInt(d && d.value != null ? d.value : '0', 10);
+  return n > 0 ? n : 0;
+}
+function gcPaintPlayCount(el, n, land){
+  if (!el || !(n > 0)) return;
+  playCountShown = n;
+  el.className = 'playcount playcount-on';
+  el.hidden = false;
+  const num = n.toLocaleString('zh-TW');
+  const label = land ? '人次回到 1980 年' : '人次開始重來一次';
+  el.innerHTML = '<span class="pc-kicker">已經有</span><span class="pc-num">' + num + '</span><span class="pc-label">' + label + '</span>';
+}
 function gcShowStartCount(el, opts){
   if (!el) return;
   opts = opts || {};
   const land = !!opts.land;
+  playCountLand = land;
   const fallbackText = land ? '快來當第一批回到 1980 年的人' : '快來當第一批重來一次的人';
   const fallback = () => {
     el.className = 'playcount playcount-wait';
     el.hidden = false;
     el.innerHTML = '<span class="pc-fallback">' + fallbackText + '</span>';
   };
-  const show = (n) => {
-    el.className = 'playcount playcount-on';
-    el.hidden = false;
-    const num = n.toLocaleString('zh-TW');
-    if (land){
-      el.innerHTML = '<span class="pc-kicker">已經有</span><span class="pc-num">' + num + '</span><span class="pc-label">人回到 1980 年</span>';
-    } else {
-      el.innerHTML = '<span class="pc-kicker">已經有</span><span class="pc-num">' + num + '</span><span class="pc-label">人開始重來一次</span>';
-    }
-  };
-  fallback();
-  const url = GC_SITE + '/counter/' + encodeURIComponent('event/start') + '.json';
-  fetch(url, { mode: 'cors' }).then(function(r){ return r.json(); }).then(function(d){
-    const n = parseInt(String(d && d.count != null ? d.count : '0').replace(/[^\d]/g, ''), 10);
-    if (!n) fallback(); else show(n);
-  }).catch(fallback);
+  const expect = playCountReadExpect();
+  const seen = playCountReadSeen();
+  const hint = Math.max(expect, seen);
+  if (hint) gcPaintPlayCount(el, hint, land);
+  else fallback();
+  fetch(playCountUrl('get'), { mode: 'cors', cache: 'no-store', credentials: 'omit' }).then(function(r){
+    if (r.ok) return r.json();
+    if (r.status === 404) return { value: 0 };
+    throw new Error('playcount');
+  }).then(function(d){
+    const n = playCountParse(d);
+    if (n > 0) playCountWriteSeen(n);
+    const show = Math.max(n, playCountReadExpect());
+    if (show) gcPaintPlayCount(el, show, land);
+    else fallback();
+  }).catch(function(){
+    if (!hint) fallback();
+  });
+}
+/* 首頁兩個入口或明信片每按一次加 1。同一分頁先樂觀顯示 +1，回來時至少看到自己剛按的數字。 */
+function gcBumpPlayCount(){
+  const el = document.getElementById('playcount');
+  const base = playCountShown || playCountReadExpect() || playCountReadSeen();
+  const next = base + 1;
+  playCountWriteExpect(next);
+  if (el) gcPaintPlayCount(el, next, playCountLand);
+  if (!gcShouldCount()) return;
+  fetch(playCountUrl('hit'), { mode: 'cors', keepalive: true, cache: 'no-store', credentials: 'omit' }).then(function(r){
+    if (!r.ok) throw new Error('playcount-hit');
+    return r.json();
+  }).then(function(d){
+    const n = playCountParse(d);
+    if (!n) return;
+    playCountWriteSeen(n);
+    playCountWriteExpect(Math.max(n, playCountReadExpect()));
+    if (el) gcPaintPlayCount(el, Math.max(n, playCountReadExpect()), playCountLand);
+  }).catch(function(){});
 }

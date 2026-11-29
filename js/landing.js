@@ -17,15 +17,28 @@
     return '';
   }
   document.addEventListener('click', function(ev){
-    const a = ev.target && ev.target.closest && ev.target.closest('a.pill-home, a.pill-born');
-    if (!a || typeof gcCountStart !== 'function') return;
-    const route = routeOf(a) || (a.classList.contains('pill-home') ? 'family' : 'born');
-    if (!gcPlainClick(ev) || (a.target && a.target !== '' && a.target !== '_self')){
-      gcCountStart(route);
+    const a = ev.target && ev.target.closest && ev.target.closest('a.pill-home, a.pill-born, a.postcard');
+    if (!a) return;
+    const isPostcard = a.classList.contains('postcard');
+    const route = routeOf(a) || (a.classList.contains('pill-home') ? 'family' : (a.classList.contains('pill-born') ? 'born' : 'family'));
+    if (typeof gcBumpPlayCount === 'function') gcBumpPlayCount();
+    if (typeof gcPlainClick !== 'function') return;
+    const modified = !gcPlainClick(ev) || (a.target && a.target !== '' && a.target !== '_self');
+    if (modified){
+      if (!isPostcard && typeof gcCountStart === 'function') gcCountStart(route);
       return;
     }
     ev.preventDefault();
     ev.stopPropagation();
-    gcCountStartAndGo(a.href, route);
+    if (isPostcard){
+      if (typeof gcGoAfterCount === 'function') gcGoAfterCount(a.href);
+      else location.href = a.href;
+      return;
+    }
+    if (typeof gcCountStartAndGo === 'function') gcCountStartAndGo(a.href, route);
+    else {
+      if (typeof gcCountStart === 'function') gcCountStart(route);
+      location.href = a.href;
+    }
   }, true);
 })();

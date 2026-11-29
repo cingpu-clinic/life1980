@@ -9,7 +9,7 @@
 
 舊版單一「剛出生」遊戲（玩到 46 歲）仍可在 `v1/` 打開，首頁不會特別放這個入口。先前的預覽網址 `preview/`、`preview/born/`、`preview/family/` 會轉到對應的新網址，並保留 `?slice=`、`#s=`、`?s=` 等分享參數。
 
-首頁對話框與兩個入口按鈕正中間，用米色圓角卡片、細 sage 綠框顯示「已經有／N／人回到 1980 年」。
+首頁對話框與兩個入口按鈕正中間，用米色圓角卡片、細 sage 綠框顯示「已經有／N／人次回到 1980 年」。
 
 ## 時間切片
 
@@ -21,22 +21,30 @@
 
 `Track.track(event, props)` 事件：`open`、`start`、`replay`、`level_complete`、`invite_impression`、`invite_click`、`invite_skip`。屬性含 group、匿名代號、時間、`?src=` 入口。永不記錄自由填寫的理由。
 
-預設不送網路請求。加上 `?debug=1` 才寫入 console 與 localStorage。以後若要接自己的計數端點，在 `PREVIEW_CFG.ENDPOINT` 與 `PREVIEW_CFG.TRACK_ON` 打開即可（見 `js/track.js`）。這與 GoatCounter 公開人數是分開的。
+預設不送網路請求。加上 `?debug=1` 才寫入 console 與 localStorage。以後若要接自己的計數端點，在 `PREVIEW_CFG.ENDPOINT` 與 `PREVIEW_CFG.TRACK_ON` 打開即可（見 `js/track.js`）。這與首頁公開總次數、GoatCounter 分析事件是分開的。
 
-## 公開遊玩人數（GoatCounter）
+## 公開遊玩次數
 
-本站接 [GoatCounter](https://life1980.goatcounter.com)，不放 cookie、不收個資。關閉自動頁面瀏覽，只送自訂事件：
+首頁數字是「總共被按了幾次」，不是「有幾個人來過」。每按一次「1980剛成家」、「1980剛出生」或下方年代明信片就加 1；同一人連按多次會算多次。直接打開遊戲頁再按「開始新的人生」，或在遊戲裡重來，不會加這次首頁數字。
+
+次數寫在 [Abacus](https://jasoncameron.dev/abacus/)（`cingpu-clinic.github.io` / `life1980-start-presses`），瀏覽器直接讀寫，沒有本站後端。按下時會先在畫面樂觀加 1，同時送出加一請求，通常幾秒內就會寫入；同一分頁再回到首頁，至少會看到自己剛按過的數字。讀取失敗、尚未有資料，或次數仍為 0 時，顯示溫暖的後備文案「快來當第一批回到 1980 年的人」，不留空白，也不顯示假數字。
+
+`?debug=1`、localhost、`file://` 不會送出（GoatCounter 事件與 Abacus 加一皆然）。
+
+這個計數器的網址寫在前端，知道的人也可以加次數，數字適合當熱鬧的總點擊，不是嚴謹的安全統計。若六個月都沒有新的按下，Abacus 可能回收這個計數。
+
+舊版 GoatCounter 公開計數器只記訪客數，而且最多快取約四小時，因此沒把舊的「2 人」直接接過來；總次數從啟用 Abacus 之後重新起算。
+
+## 分析事件（GoatCounter）
+
+本站仍接 [GoatCounter](https://life1980.goatcounter.com) 做分析，不放 cookie、不收個資。關閉自動頁面瀏覽，只送自訂事件；後台數字仍是訪客數，與首頁總次數分開。
 
 - `event/start`：首頁按下「1980剛成家」或「1980剛出生」，或在時間切片裡選了其中一條路線。同一分頁稍後再按「開始新的人生」不會再送（用 sessionStorage 記住）。若直接打開遊戲頁、沒經過首頁按鈕，則仍在「開始新的人生」時計算。舊版 `v1/` 仍在「開始新的人生」時計算。
-- `event/route-family`、`event/route-born`：用來區分按了哪一條路線（不影響首頁人數）。
+- `event/route-family`、`event/route-born`：用來區分按了哪一條路線（不影響首頁總次數）。
 - `event/finish`：走到結局（剛出生約 46 歲，剛成家 70 歲）
 - 另送 `event/slice-{id}`：完成一則時間切片作答
 
-`?debug=1`、localhost、`file://` 不會送出。若官方 count.js 未能及時載入，或即將離開頁面，會改送 GoatCounter 的計數像素（`/count?p=event/start&e=true`），並用 `sendBeacon` 或稍等再跳轉，避免點了按鈕卻沒算到。
-
-數字來自 `https://life1980.goatcounter.com/counter/event%2Fstart.json` 的 `count`。讀取失敗、尚未有資料，或公開計數仍為 0 時，顯示溫暖的後備文案「快來當第一批回到 1980 年的人」，不留空白，也不顯示假數字。公開計數器最多可能快取四小時，所以剛玩完不一定立刻看到數字增加。
-
-**這個 N 代表什麼：** GoatCounter 文件寫明，公開計數器的 `count` 是「訪客數」（visitors），`count_unique` 與它相同。系統用 IP 與瀏覽器類型在記憶體裡辨認工作階段（最多約 8 小時），同一人在短時間內重覆開始，通常只會算一次。因此標題用「人」而不是「人次」，避免讓人以為每一次點擊都會加一。
+若官方 count.js 未能及時載入，或即將離開頁面，會改送 GoatCounter 的計數像素（`/count?p=event/start&e=true`），並用 `sendBeacon` 或稍等再跳轉，避免點了按鈕卻沒算到。
 
 ## 語音
 
